@@ -46,3 +46,8 @@ Thumbs.db
 *.zip
 *.tar.gz
 /backup
+
+# Sisa screenshot / berkas kerja — jangan ikut repo
+/img_*.png
+/9_tmp.png
+/public/9_tmp.png
