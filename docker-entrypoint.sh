@@ -17,6 +17,24 @@
 
 log() { printf '==> %s\n' "$*"; }
 
+# Tulis/perbarui satu kunci di .env, lalu ekspor ke lingkungan proses ini.
+# Sebelumnya fungsi ini DIPANGGIL tetapi tidak pernah DIDEFINISIKAN, sehingga
+# setiap pemanggilan gagal senyap dan nilainya tidak pernah masuk ke .env.
+set_env() {
+    kunci="$1"
+    nilai="$2"
+
+    [ -f .env ] || : > .env
+
+    if grep -q "^${kunci}=" .env 2>/dev/null; then
+        sed -ri "s!^${kunci}=.*!${kunci}=${nilai}!" .env 2>/dev/null || true
+    else
+        printf '%s=%s\n' "$kunci" "$nilai" >> .env
+    fi
+
+    export "$kunci=$nilai"
+}
+
 PORT="${PORT:-8080}"
 export PORT
 
@@ -322,17 +340,32 @@ siapkan_database() {
     jumlah=$(timeout 30 php artisan tinker --execute='echo \App\Models\User::count();' 2>/dev/null | tr -dc '0-9')
     jumlah=${jumlah:-0}
 
-    if [ "$jumlah" = "0" ]; then
-        log "Database kosong — memuat data awal"
+    # Bank soal: jalankan sekali bila belum ada (idempoten lewat updateOrCreate).
+    jumlah_soal=$(timeout 30 php artisan tinker --execute='echo \App\Models\Question::count();' 2>/dev/null | tr -dc '0-9')
+    jumlah_soal=${jumlah_soal:-0}
+
+    if [ "$jumlah_soal" = "0" ]; then
+        log "Bank soal kosong — memuat asesmen"
+        timeout 120 php artisan db:seed --class=AssessmentSeeder --force 2>&1 | sed 's/^/    /' || true
+    fi
+
+    # Akun admin: dibuat BILA BELUM ADA, bukan hanya saat database kosong.
+    # Sebelumnya seeder dilewati ketika ADMIN_PASSWORD kosong, dan tidak ada
+    # jalan memperbaikinya tanpa mengosongkan database. Sekarang cukup isi
+    # ADMIN_PASSWORD di dashboard lalu redeploy.
+    jumlah_admin=$(timeout 30 php artisan tinker --execute='echo \App\Models\User::where("role", "admin")->count();' 2>/dev/null | tr -dc '0-9')
+    jumlah_admin=${jumlah_admin:-0}
+
+    if [ "$jumlah_admin" = "0" ]; then
         if [ -n "$ADMIN_PASSWORD" ]; then
-            timeout 120 php artisan db:seed --class=ProduksiSeeder --force 2>&1 | sed 's/^/    /' || true
+            log "Akun admin belum ada — membuat dari ADMIN_PASSWORD"
+            timeout 120 php artisan db:seed --class=AdminSeeder --force 2>&1 | sed 's/^/    /' || true
         else
-            timeout 120 php artisan db:seed --class=AssessmentSeeder --force 2>&1 | sed 's/^/    /' || true
-            log "ADMIN_PASSWORD kosong — akun admin dilewati"
+            log "PERINGATAN: akun admin belum ada dan ADMIN_PASSWORD kosong"
+            log "            Isi ADMIN_PASSWORD di dashboard, lalu redeploy."
         fi
-        log "Data awal selesai"
     else
-        log "Database berisi $jumlah pengguna — seeder dilewati"
+        log "Akun admin tersedia ($jumlah_admin) — dilewati"
     fi
 }
 
