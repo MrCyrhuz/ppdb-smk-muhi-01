@@ -1,0 +1,38 @@
+# Berkas yang tidak perlu masuk image Docker
+.git
+.gitignore
+.github
+.idea
+.vscode
+.fleet
+.zed
+node_modules
+vendor
+
+# Rahasia & data lokal — JANGAN masuk image
+.env
+.env.*
+!.env.example
+database/*.sqlite
+database/*.sqlite-journal
+database/*.sqlite-wal
+database/*.sqlite-shm
+
+# Berkas unggahan peserta (data pribadi)
+storage/app/public/berkas
+storage/app/public/uploads
+storage/app/public/bkk
+storage/app/private
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+bootstrap/cache/*.php
+
+# Berkas kerja
+*.zip
+*.tar.gz
+img_*.png
+9_tmp.png
+public/9_tmp.png
+_repo-nyasar-*

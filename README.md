@@ -182,13 +182,24 @@ mendapat akses panel secara tidak sengaja.
 
 ## Deploy
 
-Lihat **[DEPLOY.md](DEPLOY.md)** untuk panduan lengkap: konfigurasi
-environment, perintah build, daftar periksa keamanan, dan solusi masalah
-umum.
+Lihat **[DEPLOY.md](DEPLOY.md)** untuk panduan lengkap.
+
+Berkas konfigurasi sudah disiapkan di repositori:
+
+| Berkas | Untuk |
+|---|---|
+| `Dockerfile` + `docker-entrypoint.sh` | Railway, VPS, Docker mana pun |
+| `railway.json` | Build & healthcheck Railway |
+| `render.yaml` | Blueprint Render (web service + PostgreSQL) |
+| `.env.example` | Seluruh variabel environment |
+| `.dockerignore` | Mencegah rahasia masuk image |
 
 **Catatan penting:** Vercel tidak dapat menjalankan aplikasi ini karena
 tidak menyediakan runtime PHP dan filesystem-nya tidak persisten.
-Gunakan hosting PHP seperti VPS, Railway, Render, atau Laravel Cloud.
+Gunakan Railway, Render, atau VPS.
+
+Yang **belum aktif**: pengiriman email. Nomor pendaftaran ditampilkan di
+halaman sukses, jadi peserta tetap menerimanya tanpa email.
 
 ---
 

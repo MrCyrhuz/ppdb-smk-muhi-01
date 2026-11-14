@@ -1,198 +1,179 @@
-# Panduan Deploy — PPDB SMK Muhammadiyah 01 Kota Bekasi
+# Deploy — Panduan Cepat
 
 Aplikasi Laravel 12 + PHP 8.2. Butuh database MySQL/PostgreSQL dan
 penyimpanan file yang persisten.
 
-> **Vercel tidak didukung.** Vercel tidak punya runtime PHP, dan
-> filesystem-nya read-only sehingga SQLite serta unggahan berkas hilang
-> setiap request. Panduan ini memakai platform yang memang menjalankan PHP.
+> **Vercel tidak didukung** — tidak ada runtime PHP, dan filesystem-nya
+> tidak tetap sehingga SQLite serta berkas unggahan hilang setiap request.
 
 ---
 
-## 1. Yang dibutuhkan
+## Berkas yang sudah disiapkan
 
-| Kebutuhan | Keterangan |
+| Berkas | Fungsi |
 |---|---|
-| PHP | **8.2** atau lebih baru |
-| Ekstensi PHP | `pdo_pgsql`/`pdo_mysql`, `gd`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `fileinfo` |
-| Database | PostgreSQL 14+ atau MySQL 8+ |
-| Penyimpanan | Disk persisten, atau S3/object storage |
-| Git | Repositori berisi kode (bukan `.env`, bukan database) |
+| `Dockerfile` | Image PHP 8.2 + Apache + ekstensi `gd`, `pdo_mysql`, `pdo_pgsql` |
+| `docker-entrypoint.sh` | Migrasi otomatis, `storage:link`, cache config/route/view |
+| `railway.json` | Konfigurasi build & healthcheck Railway |
+| `render.yaml` | Blueprint Render: web service + database PostgreSQL |
+| `.env.example` | Contoh seluruh variabel environment |
+| `.dockerignore` | Mencegah `.env`, database, dan berkas peserta masuk image |
 
-Ekstensi `gd` **wajib** — dipakai memperkecil gambar unggahan. Tanpa itu
-poster dan berkas peserta disimpan apa adanya (bisa 2 MB lebih per file).
-
----
-
-## 2. Struktur berkas penting
-
-```
-.env.example          → contoh konfigurasi, salin jadi .env di server
-.gitignore            → memastikan .env & database tidak masuk git
-database/seeders/ProduksiSeeder.php   → seeder produksi (tanpa data contoh)
-```
+`config/database.php` sudah menerima **`DATABASE_URL`** (variabel yang
+disuntikkan Railway/Render) maupun `DB_URL`, jadi tidak perlu penyesuaian
+manual.
 
 ---
 
-## 3. Langkah deploy
+## Pilihan 1 — Railway (disarankan)
 
-### 3.1 Siapkan repositori
+Railway punya kredit gratis dan tidak membuat service tertidur.
 
-```bash
-git init
-git add .
-git commit -m "PPDB SMK Muhammadiyah 01 - siap deploy"
-git remote add origin <url-repo-anda>
-git push -u origin main
-```
+1. Buka **https://railway.app** → login dengan GitHub
+2. **New Project** → **Deploy from GitHub repo** → pilih `ppdb-smk-muhi-01`
+3. Railway membaca `Dockerfile` otomatis
+4. Klik **+ New** → **Database** → **MySQL** (atau PostgreSQL)
+5. Buka tab **Variables** pada service web, isi:
 
-Pastikan `.env` dan `database/*.sqlite` **tidak** ikut terkirim.
+   ```env
+   APP_KEY=base64:...        # hasil dari perintah di bawah
+   APP_URL=https://<domain-dari-railway>
+   ADMIN_EMAIL=admin@smkmuhammadiyah01bekasi.sch.id
+   ADMIN_PASSWORD=<password kuat, min. 12 karakter>
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_TIMEZONE=Asia/Jakarta
+   APP_LOCALE=id
+   SESSION_DRIVER=database
+   CACHE_STORE=database
+   QUEUE_CONNECTION=database
+   ```
 
-### 3.2 Buat aplikasi di hosting
+   `DATABASE_URL` terisi otomatis oleh Railway — jangan diisi manual.
 
-**Laravel Cloud**
-1. Buat project baru → hubungkan repositori GitHub
-2. Tambahkan database (PostgreSQL)
-3. Tambahkan storage bucket (S3-compatible)
-4. Isi environment (lihat bagian 3.3)
-5. Deploy
+6. **Settings** → **Networking** → **Generate Domain**
+7. Buka domainnya, lalu jalankan seeder admin sekali:
 
-**Railway / Render**
-1. Buat service dari repositori
-2. Runtime: **PHP 8.2** (bukan Node)
-3. Tambahkan database PostgreSQL + volume untuk `storage/`
-4. Isi environment, lalu deploy
+   Railway → service web → **⋮** → **Run command**:
 
-### 3.3 Environment wajib
+   ```bash
+   php artisan db:seed --class=ProduksiSeeder --force
+   ```
 
-```env
-APP_NAME="SMK Muhammadiyah 01 Kota Bekasi"
-APP_ENV=production
-APP_KEY=            # diisi lewat: php artisan key:generate --show
-APP_DEBUG=false
-APP_URL=https://domain-anda.sch.id
-APP_LOCALE=id
-APP_TIMEZONE=Asia/Jakarta
+   Perintah ini membuat akun admin dan bank soal asesmen (122 soal).
+   Tidak memuat artikel, lowongan, atau pendaftar contoh.
 
-DB_CONNECTION=pgsql
-DB_HOST=...
-DB_PORT=5432
-DB_DATABASE=...
-DB_USERNAME=...
-DB_PASSWORD=...
+8. Login di `/login` dengan `ADMIN_EMAIL` / `ADMIN_PASSWORD`
 
-# Serverless (Laravel Cloud/Vercel-like) → wajib redis
-SESSION_DRIVER=redis
-CACHE_STORE=redis
-QUEUE_CONNECTION=redis
-REDIS_HOST=...
-REDIS_PASSWORD=...
-
-# Server biasa boleh pakai database
-# SESSION_DRIVER=database
-# CACHE_STORE=database
-# QUEUE_CONNECTION=database
-
-# Penyimpanan: s3 untuk serverless, local untuk VPS dengan disk
-FILESYSTEM_DISK=s3
-AWS_ACCESS_KEY_ID=...
-AWS_SECRET_ACCESS_KEY=...
-AWS_DEFAULT_REGION=ap-southeast-1
-AWS_BUCKET=...
-AWS_URL=...
-
-# Akun admin awal — WAJIB diisi, seeder menolak bila kosong
-ADMIN_NAME="Panitia PPDB"
-ADMIN_EMAIL=admin@smkmuhammadiyah01bekasi.sch.id
-ADMIN_PASSWORD=<password kuat, minimal 12 karakter>
-
-MAIL_MAILER=smtp
-MAIL_HOST=...
-MAIL_PORT=587
-MAIL_USERNAME=...
-MAIL_PASSWORD=...
-MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS=no-reply@domain-anda.sch.id
-```
-
-Buat `APP_KEY`:
+### Membuat APP_KEY
 
 ```bash
 php artisan key:generate --show
 ```
 
-Salin hasilnya (format `base64:...`) ke environment `APP_KEY`.
+Salin hasilnya (format `base64:...`) ke variabel `APP_KEY`. **Wajib** —
+tanpa ini semua orang logout setiap kali kontainer restart.
 
-### 3.4 Perintah saat deploy
+---
+
+## Pilihan 2 — Render
+
+1. Push dulu perubahan ke GitHub (lihat bagian terakhir)
+2. Buka **https://dashboard.render.com** → **New** → **Blueprint**
+3. Hubungkan repositori `ppdb-smk-muhi-01`
+4. Render membaca `render.yaml` dan membuat:
+   - web service `ppdb-smk-muhi-01`
+   - database PostgreSQL `ppdb-db`
+5. Isi variabel bertanda `sync: false`:
+   `APP_KEY`, `APP_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`
+6. Tunggu build selesai (10–15 menit pertama), lalu buka domainnya
+7. Jalankan seeder lewat **Shell** di dashboard Render:
+
+   ```bash
+   php artisan db:seed --class=ProduksiSeeder --force
+   ```
+
+**Catatan paket:** `render.yaml` memakai `plan: starter` (berbayar, tidak
+tidur). Untuk uji coba gratis, ubah jadi `plan: free` — konsekuensinya
+service **tertidur setelah 15 menit** tidak dipakai dan butuh ~50 detik
+untuk bangun saat dibuka. Untuk sidang, jangan pakai free tier.
+
+---
+
+## Pilihan 3 — VPS (paling murah jangka panjang)
+
+Sewa VPS (Hostinger, Idcloudhost, DigitalOcean) sekitar Rp50–100 ribu/bulan,
+pasang Docker, lalu:
 
 ```bash
-composer install --no-dev --optimize-autoloader
+git clone git@github.com:MrCyrhuz/ppdb-smk-muhi-01.git
+cd ppdb-smk-muhi-01
+cp .env.example .env
+nano .env                      # isi DB_*, APP_KEY, ADMIN_*
 
-php artisan migrate --force
-php artisan db:seed --class=ProduksiSeeder --force
-
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-php artisan storage:link
+docker build -t ppdb .
+docker run -d --name ppdb -p 80:8080 --env-file .env \
+  -v $(pwd)/storage/app/public:/var/www/html/storage/app/public \
+  ppdb
 ```
 
-`ProduksiSeeder` hanya memuat **akun admin** dan **bank soal asesmen** —
-tidak memuat artikel, lowongan, atau pendaftar contoh.
-
-### 3.5 Setelah deploy
-
-1. Buka `https://domain-anda.sch.id` — beranda harus tampil
-2. Login di `/login` dengan `ADMIN_EMAIL` / `ADMIN_PASSWORD`
-3. **Segera ganti password** lewat panel atau seeder ulang
-4. Tambah artikel & lowongan lewat `/admin`
-5. Uji pendaftaran lewat `/daftar` dari HP
+Volume `-v` penting: tanpa itu gambar unggahan hilang saat kontainer
+dibuat ulang.
 
 ---
 
-## 4. Daftar periksa keamanan
+## Setelah deploy — daftar periksa
 
-- [ ] `APP_DEBUG=false` dan `APP_ENV=production`
-- [ ] `APP_KEY` sudah diisi
-- [ ] `ADMIN_PASSWORD` kuat, bukan bawaan
-- [ ] `.env` tidak ada di repositori
-- [ ] Database tidak memakai SQLite di server
-- [ ] `SESSION_SECURE_COOKIE=true` (karena HTTPS)
-- [ ] HTTPS aktif dan memaksa redirect
-- [ ] Halaman `/admin` menolak akun peserta
-- [ ] Folder `storage/app/public/berkas` tidak bisa diakses publik langsung
-- [ ] Backup database terjadwal
+- [ ] Beranda terbuka dan bergambar benar
+- [ ] `/login` bisa masuk dengan akun admin
+- [ ] `/admin` bisa dibuka; **peserta ditolak**
+- [ ] Unggah gambar di `/admin/pengumuman/create` → preview muncul, tersimpan
+- [ ] Gambar tampil di beranda setelah disimpan
+- [ ] `/daftar` bisa diisi dari HP → nomor pendaftaran muncul
+- [ ] `/bkk` menampilkan lowongan (tambah dulu lewat admin)
+- [ ] `/asesmen/cbt` bisa dikerjakan → skor muncul di `/asesmen/hasil`
+- [ ] `APP_DEBUG=false` — halaman error tidak membocorkan detail
+- [ ] HTTPS aktif
 
 ---
 
-## 5. Masalah yang sering muncul
+## Masalah yang sering muncul
 
 | Gejala | Sebab & solusi |
 |---|---|
-| Halaman putih / error 500 | `APP_KEY` kosong → jalankan `key:generate`; atau cek `storage/logs/laravel.log` |
-| Gambar tidak muncul setelah upload | `php artisan storage:link` belum jalan, atau `FILESYSTEM_DISK` salah |
-| Gambar hilang setelah restart | Disk tidak persisten. Pindah ke S3 atau pasang volume |
-| Login langsung logout sendiri | `SESSION_DRIVER` tidak persisten (serverless) → pakai redis |
-| Error "could not find driver" | Ekstensi `pdo_pgsql`/`pdo_mysql` belum aktif |
-| Unggahan gambar gagal | Ekstensi `gd` tidak aktif, atau `upload_max_filesize` terlalu kecil |
-| Halaman 419 saat submit form | `APP_URL` tidak sesuai domain sebenarnya |
-| Data hilang setelah deploy ulang | SQLite di filesystem sementara — pakai database terkelola |
+| Halaman putih / 500 | `APP_KEY` kosong → isi, lalu restart service |
+| Semua orang logout sendiri | `APP_KEY` berubah tiap restart, atau `SESSION_DRIVER=file` di server tidak tetap → pakai `database` |
+| Gambar hilang setelah deploy ulang | Disk tidak persisten → pakai volume (VPS) atau S3 |
+| Gambar tidak muncul padahal terunggah | `storage:link` belum jalan → `php artisan storage:link` |
+| `could not find driver` | Ekstensi `pdo_mysql`/`pdo_pgsql` tidak aktif (Dockerfile sudah menyertakan) |
+| Unggah gambar gagal | Ekstensi `gd` mati, atau `upload_max_filesize` kecil (Dockerfile: 8M) |
+| 419 saat submit form | `APP_URL` tidak sesuai domain sebenarnya |
+| Migrasi gagal saat start | Database belum siap — entrypoint mencoba 12× ulang |
+| Data hilang setelah deploy ulang | Masih memakai SQLite di filesystem sementara → pindah ke database terkelola |
 
 ---
 
-## 6. Catatan tentang aset gambar
+## Yang belum aktif
 
-Folder `public/images/` (foto guru, poster, logo) **ikut masuk repositori**
-karena bagian dari desain. Ukurannya sekitar **800 KB** — aman.
+**Email belum terpasang.** Aplikasi tidak mengirim email apa pun. Nomor
+pendaftaran ditampilkan di halaman sukses, jadi peserta tetap menerimanya.
+Isi `MAIL_*` bila ingin mengaktifkan pengiriman sungguhan.
 
-Folder `storage/app/public/` **tidak** ikut repositori karena berisi data
-peserta. Di server baru, folder ini kosong; gambar akan terisi saat admin
-mengunggah.
+**Penyimpanan lokal, bukan S3.** `FILESYSTEM_DISK=local` menyimpan gambar
+di `storage/app/public`. Di Railway/Render ini **hilang saat redeploy**
+kecuali memakai volume. Untuk produksi jangka panjang, gunakan S3
+(Cloudflare R2, IDCloudhost Object Storage, atau AWS S3) dan isi `AWS_*`.
 
 ---
 
-## 7. Untuk pengembangan lokal
+## Mengirim perubahan ke GitHub
 
-Konfigurasi asli Anda tersimpan di `.env` (SQLite, `APP_ENV=local`).
-Tidak ada yang berubah untuk pengembangan lokal — panduan ini hanya
-menyiapkan jalur produksi.
+Setiap kali ada perubahan kode:
+
+```bash
+git add .
+git commit -m "feat: keterangan perubahan"
+git push
+```
+
+Railway dan Render akan otomatis build ulang (auto-deploy aktif).
