@@ -1,0 +1,44 @@
+fix(deploy): nyalakan Apache sebelum migrasi agar healthcheck lulus
+
+Masalah: kontainer hidup tetapi tidak ada yang mendengarkan port, sehingga
+Railway melaporkan "service unavailable" pada 11 percobaan healthcheck.
+
+Penyebab utama: Apache dinyalakan PALING AKHIR, setelah 10 percobaan migrasi.
+Bila database belum siap dan setiap percobaan menggantung 30 detik, tahap itu
+memakan lebih dari 300 detik - melebihi jendela healthcheck 5 menit. Akibatnya
+Apache tidak pernah sempat menyala dan tidak ada proses yang bind port.
+
+Perubahan:
+
+1. Urutan dibalik: Apache dinyalakan lebih dulu (baris 238), migrasi
+   sesudahnya (baris 283). Port sudah didengarkan dalam beberapa detik.
+
+2. Deteksi port diperbaiki. Versi lama memakai getenv('PORT') di dalam PHP,
+   yang hanya melihat variabel yang di-export. Kegagalannya senyap, sehingga
+   Apache yang sehat pun dianggap mati lalu dibunuh. Sekarang port di-export
+   DAN dikirim sebagai argumen.
+
+3. Apache tidak pernah dibunuh lagi bila deteksi port ragu. Sebelumnya
+   kill dilakukan saat tunggu_listen gagal, dan itu justru menghilangkan
+   satu-satunya web server yang hidup.
+
+4. Vhost ditulis ulang sepenuhnya dan melayani dua port: $PORT dan 8080.
+   Menghindari ketidakcocokan antara port yang diperiksa healthcheck dan
+   port yang didengarkan aplikasi. ErrorLog diarahkan ke stderr agar galat
+   Apache terbaca di log platform.
+
+5. .env.example: baris DB_* dikomentari. Sebelumnya berisi DB_CONNECTION=pgsql
+   dengan DB_HOST=127.0.0.1 dan password kosong; entrypoint menyalinnya menjadi
+   .env sehingga nilai tebakan itu menimpa DATABASE_URL dari platform.
+
+6. Entrypoint mengomentari DB_* di .env bila DATABASE_URL tersedia, dan
+   menormalkan akhir baris CRLF -> LF.
+
+7. LOG_CHANNEL=stderr agar log aplikasi masuk ke log platform.
+
+Verifikasi:
+- Urutan terbukti: apache2-foreground baris 238, migrate baris 283
+- Deteksi port diuji: gagal saat port kosong, berhasil saat server hidup
+- Vhost diuji: 2 blok untuk PORT=3000, 1 blok untuk PORT=8080
+- Sintaks shell valid (bash -n, sh -n, dash -n)
+- 35 tes lulus (128 assertion), 4 halaman lokal 200 termasuk /up
