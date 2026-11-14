@@ -1,59 +1,198 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PPDB SMK Muhammadiyah 01 Kota Bekasi
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem informasi penerimaan peserta didik baru berbasis web untuk
+**SMK Muhammadiyah 01 Kota Bekasi**, tahun ajaran **2027/2028**.
 
-## About Laravel
+Aplikasi ini menggabungkan situs profil sekolah dengan modul PPDB
+terpadu: pendaftaran daring, verifikasi berkas, asesmen berbasis komputer,
+sampai pengumuman hasil seleksi.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Latar belakang
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Proses PPDB di sekolah masih dilakukan secara manual: formulir kertas,
+berkas fisik yang menumpuk, dan pengumuman hasil ditempel di papan sekolah.
+Cara ini menyulitkan calon siswa yang berada di luar kota, menyulitkan
+panitia merekap data, dan membuat hasil seleksi lambat diketahui.
 
-## Learning Laravel
+Sistem ini menawarkan:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+| Masalah manual | Solusi di sistem |
+|---|---|
+| Formulir kertas, harus datang ke sekolah | Pendaftaran daring dari mana saja |
+| Berkas fisik mudah hilang | Unggahan berkas tersimpan terpusat |
+| Rekap manual, rawan salah hitung | Data pendaftar otomatis terekap |
+| Tes minat bakat manual | Asesmen daring dengan penilaian otomatis |
+| Hasil ditempel di papan | Pengumuman daring per peserta |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## Fitur
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### Situs sekolah (publik)
 
-### Premium Partners
+- **Beranda** — sambutan, statistik sekolah, program keahlian, guru
+- **Sejarah** — profil dan perjalanan sekolah
+- **Guru** — 15 kartu pendidik dengan jabatan dan mata pelajaran
+- **Artikel** — berita kegiatan sekolah, mendukung gambar sampul
+- **Pengumuman** — pemberitahuan resmi, mendukung gambar dan penyematan
+- **BKK** — bursa kerja khusus: lowongan dengan filter lokasi, jenis
+  pekerjaan, pendidikan, dan rentang gaji
+- **Informasi** — pintasan ke pengumuman, BKK, dan bantuan
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### Modul PPDB
 
-## Contributing
+- **Pendaftaran** — formulir 4 bagian dengan unggah berkas dan kata sandi
+- **Dashboard peserta** — status pendaftaran, progres asesmen, tahapan,
+  pengumuman hasil
+- **Asesmen** — tiga jenis tes dengan soal dan pilihan jawaban diacak
+- **Pengumuman hasil** — status diterima / cadangan / tidak diterima,
+  dengan langkah daftar ulang dan halaman siap cetak
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Panel admin
 
-## Code of Conduct
+- **Artikel & pengumuman** — CRUD dengan unggah gambar
+- **Lowongan BKK** — CRUD lengkap dengan poster dan penyematan
+- **Data pendaftar** — filter, detail, verifikasi, catatan, ekspor CSV
+- **Pengumuman hasil** — putuskan status, nilai, peringkat, lalu umumkan
+  (satuan atau massal)
+- **Laporan** — rekap status, jurusan, jalur, gender, sekolah asal
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Asesmen
 
-## Security Vulnerabilities
+Tiga jenis dengan karakter berbeda:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Asesmen | Jenis | Bank soal | Ditampilkan | Durasi |
+|---|---|---|---|---|
+| Tes CBT | pilihan ganda | 40 | 20 acak | 45 menit |
+| Pengetahuan Umum | pilihan ganda | 40 | 20 acak | 30 menit |
+| Minat & Bakat | skala 1–5 | 42 | 24 acak | 15 menit |
 
-## License
+**Pengacakan dua lapis:** soal diundi dari bank soal, dan urutan pilihan
+jawaban diacak lalu dilabeli ulang A–D. Undian disimpan per peserta agar
+tidak berubah di tengah ujian. Jawaban disimpan memakai kunci asli,
+sehingga penilaian tetap akurat meski tampilan diacak.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**Minat & Bakat** memetakan jawaban ke 6 dimensi (Realistik, Investigatif,
+Artistik, Sosial, Enterprising, Konvensional) dan menampilkan profil
+dominan beserta saran potensi.
+
+---
+
+## Teknologi
+
+| Komponen | Versi |
+|---|---|
+| PHP | 8.2 |
+| Laravel | 12 |
+| Database | SQLite (lokal) / PostgreSQL atau MySQL (produksi) |
+| CSS | Custom properties, tanpa build step |
+| JavaScript | Vanilla JS, tanpa framework |
+
+**Tanpa build step frontend** — CSS dan JS ditulis langsung, tidak ada
+npm/webpack/vite yang harus dijalankan. Alasannya agar aplikasi mudah
+dipindahkan ke hosting sekolah yang sederhana.
+
+---
+
+## Struktur kode
+
+```
+app/
+├── Http/Controllers/
+│   ├── Admin/            controller panel admin (7)
+│   ├── AsesmenController.php    asesmen & penilaian
+│   ├── DaftarController.php     pendaftaran peserta
+│   ├── PesertaController.php    dashboard & pengumuman hasil
+│   └── SekolahController.php    halaman publik
+├── Models/               model Eloquent (10)
+└── Support/
+    ├── Sekolah.php       data sekolah terpusat
+    └── UploadsImage.php  trait unggah + perkecil gambar
+
+database/
+├── migrations/           11 migrasi
+└── seeders/              7 seeder
+
+resources/views/
+├── admin/                panel admin
+├── asesmen/              halaman ujian & hasil
+├── sekolah/              halaman publik
+├── partials/             komponen bersama
+└── layouts/              layout sekolah, admin, ujian
+
+public/css/app.css        seluruh gaya (≈5.000 baris)
+```
+
+**Statistik kode:**
+
+| Bagian | Jumlah |
+|---|---|
+| File Blade | 50 (≈6.700 baris) |
+| Controller | 15 |
+| Model | 10 |
+| Migrasi | 11 |
+| Seeder | 7 |
+| Baris CSS | ≈4.980 |
+
+---
+
+## Menjalankan di lokal
+
+**Kebutuhan:** PHP 8.2+ dengan ekstensi `gd`, `pdo_sqlite`, Composer.
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+
+# SQLite (paling cepat)
+touch database/database.sqlite
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
+
+Buka `http://127.0.0.1:8000`.
+
+**Login admin:** diisi lewat `ADMIN_EMAIL` / `ADMIN_PASSWORD` di `.env`.
+Bila `ADMIN_PASSWORD` kosong, seeder membuat password acak dan
+menampilkannya sekali di terminal.
+
+**Catatan:** ekstensi `gd` wajib aktif. Tanpa itu gambar unggahan tidak
+diperkecil dan bisa memakan ratusan KB per berkas.
+
+---
+
+## Hak akses
+
+| Peran | Akses |
+|---|---|
+| `admin` | Seluruh panel `/admin` |
+| `panitia` | Panel `/admin` kecuali pengaturan |
+| `peserta` | Dashboard, asesmen, pengumuman hasil |
+
+Route `/admin` dilindungi middleware `auth` + `admin`. Peserta yang mencoba
+membukanya dialihkan ke dashboard dengan pesan penjelasan. Peran bawaan
+saat akun dibuat adalah **`peserta`**, sehingga peserta baru tidak pernah
+mendapat akses panel secara tidak sengaja.
+
+---
+
+## Deploy
+
+Lihat **[DEPLOY.md](DEPLOY.md)** untuk panduan lengkap: konfigurasi
+environment, perintah build, daftar periksa keamanan, dan solusi masalah
+umum.
+
+**Catatan penting:** Vercel tidak dapat menjalankan aplikasi ini karena
+tidak menyediakan runtime PHP dan filesystem-nya tidak persisten.
+Gunakan hosting PHP seperti VPS, Railway, Render, atau Laravel Cloud.
+
+---
+
+## Lisensi
+
+Dibuat untuk keperluan skripsi. Seluruh data guru, artikel, dan lowongan
+contoh bersifat ilustratif kecuali data resmi sekolah.
