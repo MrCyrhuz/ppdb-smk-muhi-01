@@ -48,8 +48,16 @@ else
 fi
 
 # --- 3. Database -------------------------------------------------------------
-# DATABASE_URL (Railway/Render) harus MENGALAHKAN DB_* dari .env.example,
-# kalau tidak koneksi menuju 127.0.0.1 dan gagal.
+# Sumber kebenaran, berurutan:
+#   1. DATABASE_URL  (Railway/Render, format URL)
+#   2. MYSQL*        (plugin MySQL Railway menyuntikkan MYSQLHOST, MYSQLUSER,
+#                     MYSQLPASSWORD, MYSQLPORT, MYSQLDATABASE)
+#   3. DB_* dari .env (lokal)
+#
+# DB_* dari .env.example selalu dinetralkan bila sumber 1 atau 2 tersedia,
+# supaya koneksi tidak mengarah ke 127.0.0.1.
+DB_SIAP=""
+
 if [ -n "$DATABASE_URL" ]; then
     sed -i 's/^\([[:space:]]*\)\(DB_[A-Z_]*=\)/\1# \2/' .env 2>/dev/null || true
     skema=$(printf '%s' "$DATABASE_URL" | sed -E 's!^([a-z0-9+]+)://.*!\1!')
@@ -59,10 +67,44 @@ if [ -n "$DATABASE_URL" ]; then
     esac
     export DB_CONNECTION
     export DB_URL="$DATABASE_URL"
+    DB_SIAP="DATABASE_URL (skema: $skema)"
     log "DATABASE_URL terdeteksi (skema: $skema) -> DB_CONNECTION=$DB_CONNECTION"
+
+elif [ -n "$MYSQLHOST" ] || [ -n "$MYSQL_URL" ]; then
+    # Plugin MySQL Railway: rakit dari variabel terpisah.
+    if [ -n "$MYSQL_URL" ]; then
+        export DB_URL="$MYSQL_URL"
+    fi
+    [ -n "$MYSQLHOST" ]     && export DB_HOST="$MYSQLHOST"
+    [ -n "$MYSQLPORT" ]     && export DB_PORT="$MYSQLPORT"
+    [ -n "$MYSQLUSER" ]     && export DB_USERNAME="$MYSQLUSER"
+    [ -n "$MYSQLPASSWORD" ] && export DB_PASSWORD="$MYSQLPASSWORD"
+    if [ -n "$MYSQLDATABASE" ]; then
+        export DB_DATABASE="$MYSQLDATABASE"
+    elif [ -n "$MYSQL_DATABASE" ]; then
+        export DB_DATABASE="$MYSQL_DATABASE"
+    fi
+    export DB_CONNECTION=mysql
+
+    # Tulis ke .env agar terbaca walau config di-cache lebih awal.
+    sed -i 's/^\([[:space:]]*\)\(DB_[A-Z_]*=\)/\1# \2/' .env 2>/dev/null || true
+    {
+        printf 'DB_CONNECTION=mysql\n'
+        printf 'DB_HOST=%s\n' "${DB_HOST:-127.0.0.1}"
+        printf 'DB_PORT=%s\n' "${DB_PORT:-3306}"
+        printf 'DB_DATABASE=%s\n' "${DB_DATABASE:-railway}"
+        printf 'DB_USERNAME=%s\n' "${DB_USERNAME:-root}"
+        printf 'DB_PASSWORD=%s\n' "${DB_PASSWORD:-}"
+    } >> .env
+
+    DB_SIAP="MYSQL* (host: ${DB_HOST:-?}, db: ${DB_DATABASE:-?})"
+    log "Variabel MYSQLHOST terdeteksi -> DB_HOST=${DB_HOST:-?} DB_PORT=${DB_PORT:-?} DB_DATABASE=${DB_DATABASE:-?}"
+
 else
-    log "PERINGATAN: DATABASE_URL kosong — tambahkan Database di dashboard"
+    log "PERINGATAN: tidak ada DATABASE_URL / MYSQLHOST — memakai .env (kemungkinan SQLite)"
 fi
+
+[ -n "$DB_SIAP" ] && log "Sumber database: $DB_SIAP"
 
 # --- 4. Direktori & bootstrap (tidak butuh database) -------------------------
 mkdir -p \
@@ -194,6 +236,32 @@ log "Uji konfigurasi Apache:"; apache2ctl -t 2>&1 | sed 's/^/    /' || true
 # Apache harus menyala secepat mungkin; platform menilai healthcheck sejak
 # detik pertama. Karena itu migrasi TIDAK boleh berada di jalur kritis.
 siapkan_database() {
+    # Uji koneksi lebih dulu. Pesan galat di sini adalah yang paling berguna:
+    # menyebut host, port, dan alasan penolakan dari server MySQL.
+    log "Menguji koneksi database"
+    # Catatan: keluaran ditangkap dulu, BUKAN langsung di-pipe. Bila di-pipe,
+    # status $? mengikuti `sed` (selalu 0) sehingga kegagalan tidak terdeteksi.
+    keluaran_db=$(timeout 30 php -r '
+        require "vendor/autoload.php";
+        $app = require "bootstrap/app.php";
+        $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+        try {
+            $pdo = Illuminate\Support\Facades\DB::connection()->getPdo();
+            echo "TERHUBUNG: " . Illuminate\Support\Facades\DB::connection()->getDatabaseName() . PHP_EOL;
+        } catch (Throwable $e) {
+            echo "GAGAL: " . $e->getMessage() . PHP_EOL;
+            exit(1);
+        }
+    ' 2>&1)
+    status_db=$?
+
+    printf '%s\n' "$keluaran_db" | sed 's/^/    /'
+    if [ "$status_db" -eq 0 ]; then
+        log "Koneksi database berhasil"
+    else
+        log "Koneksi database GAGAL — periksa host/port/user di atas"
+    fi
+
     log "Migrasi (maks 120 detik)"
     timeout 120 php artisan migrate --force --no-interaction 2>&1 | sed 's/^/    /' || true
 

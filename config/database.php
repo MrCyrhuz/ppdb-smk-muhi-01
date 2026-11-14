@@ -29,13 +29,19 @@ return [
     */
 
     'default' => env('DB_CONNECTION') ?: (function () {
-        $url = env('DATABASE_URL');
+        // Jalur 1: DATABASE_URL (Railway/Render/Heroku)
+        $url = env('DATABASE_URL') ?: env('DB_URL');
 
-        if (blank($url)) {
-            return 'sqlite';
+        if (filled($url)) {
+            return str_starts_with($url, 'postgres') ? 'pgsql' : 'mysql';
         }
 
-        return str_starts_with($url, 'postgres') ? 'pgsql' : 'mysql';
+        // Jalur 2: plugin MySQL Railway menyuntikkan variabel terpisah
+        if (filled(env('MYSQLHOST'))) {
+            return 'mysql';
+        }
+
+        return 'sqlite';
     })(),
 
     /*
@@ -66,11 +72,13 @@ return [
         'mysql' => [
             'driver' => 'mysql',
             'url' => env('DB_URL') ?: env('DATABASE_URL'),
-            'host' => env('DB_HOST', '127.0.0.1'),
-            'port' => env('DB_PORT', '3306'),
-            'database' => env('DB_DATABASE', 'laravel'),
-            'username' => env('DB_USERNAME', 'root'),
-            'password' => env('DB_PASSWORD', ''),
+            // Fallback ke MYSQL* karena plugin MySQL Railway menyuntikkan
+            // MYSQLHOST/MYSQLUSER/MYSQLPASSWORD/MYSQLDATABASE, bukan DB_*.
+            'host' => env('DB_HOST') ?: env('MYSQLHOST', '127.0.0.1'),
+            'port' => env('DB_PORT') ?: env('MYSQLPORT', '3306'),
+            'database' => env('DB_DATABASE') ?: env('MYSQLDATABASE') ?: env('MYSQL_DATABASE', 'laravel'),
+            'username' => env('DB_USERNAME') ?: env('MYSQLUSER', 'root'),
+            'password' => env('DB_PASSWORD') ?: env('MYSQLPASSWORD', ''),
             'unix_socket' => env('DB_SOCKET', ''),
             'charset' => env('DB_CHARSET', 'utf8mb4'),
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
