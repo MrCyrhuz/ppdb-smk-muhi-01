@@ -20,6 +20,16 @@ mkdir -p \
 chown -R www-data:www-data storage bootstrap/cache || true
 chmod -R 775 storage bootstrap/cache || true
 
+# Berkas SQLite tidak ikut image (.dockerignore). Bila DATABASE_URL belum
+# tersedia dan aplikasi jatuh ke SQLite, berkasnya harus ada agar migrasi
+# tidak gagal dengan "database file does not exist".
+if [ -z "$DATABASE_URL" ] && [ -z "$DB_CONNECTION" ]; then
+    echo "==> PERINGATAN: DATABASE_URL belum ada — memakai SQLite sementara."
+    echo "    Tambahkan database MySQL/PostgreSQL di Railway, karena SQLite"
+    echo "    akan hilang setiap kali service di-restart."
+fi
+touch database/database.sqlite || true
+
 # Tautan penyimpanan publik (gambar unggahan)
 if [ ! -L public/storage ]; then
     php artisan storage:link || true
