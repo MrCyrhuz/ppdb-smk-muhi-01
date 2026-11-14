@@ -1,0 +1,13 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+# /up adalah endpoint bawaan Laravel: balas 200 tanpa menyentuh database.
+# Halaman "/" menyentuh database; bila database belum siap, permintaan
+# menggantung dan platform melaporkan "service unavailable" padahal Apache
+# sehat.
+healthcheckPath = "/up"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5

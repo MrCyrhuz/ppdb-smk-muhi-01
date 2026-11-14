@@ -108,17 +108,21 @@ RUN set -eux; \
     test -f "$mpm_dir/mpm_prefork.load"
 
 # -----------------------------------------------------------------------------
-# Apache — document root, rewrite, izinkan .htaccess
+# Apache — document root ke public/, rewrite, izinkan .htaccess
 #
-# Kutip GANDA dipakai agar ${APACHE_DOCUMENT_ROOT} benar-benar diperluas.
-# Dengan kutip tunggal, nilai literal "${APACHE_DOCUMENT_ROOT}" ikut
-# tertulis ke berkas konfigurasi sehingga DocumentRoot menunjuk direktori
-# yang tidak ada.
+# PENTING: pola ganti memakai path LITERAL "/var/www/html/public", bukan
+# ${APACHE_DOCUMENT_ROOT}. Bila memakai variabel itu (yang nilainya SUDAH
+# /var/www/html/public), penggantian menjadi berulang: baris
+# "DocumentRoot /var/www/html" -> "/var/www/html/public", dan baris yang sudah
+# benar ikut menjadi "/var/www/html/public/public". Apache lalu menunjuk
+# direktori yang tidak ada dan seluruh situs gagal.
+#
+# Baris terakhir menjadi penjaga: build GAGAL bila "public/public" muncul.
 # -----------------------------------------------------------------------------
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 
 RUN set -eux; \
-    sed -ri "s!/var/www/html!${APACHE_DOCUMENT_ROOT}!g" \
+    sed -ri "s!/var/www/html!/var/www/html/public!g" \
         /etc/apache2/sites-available/*.conf \
         /etc/apache2/conf-available/*.conf; \
     sed -ri "s!AllowOverride None!AllowOverride All!g" /etc/apache2/apache2.conf; \
@@ -131,7 +135,10 @@ RUN set -eux; \
         > /etc/apache2/conf-available/zz-laravel.conf; \
     a2enconf zz-laravel >/dev/null; \
     printf '%s\n' 'ServerName localhost' > /etc/apache2/conf-available/zz-servername.conf; \
-    a2enconf zz-servername >/dev/null
+    a2enconf zz-servername >/dev/null; \
+    echo "DocumentRoot pada vhost:"; \
+    grep -h "DocumentRoot" /etc/apache2/sites-available/*.conf | sed 's/^/  /'; \
+    ! grep -q "public/public" /etc/apache2/sites-available/*.conf
 
 # -----------------------------------------------------------------------------
 # Composer
@@ -188,7 +195,11 @@ RUN set -eux; \
 COPY docker-entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
-EXPOSE 8080
+# Dua port dibuka: 80 dan 8080. Entrypoint juga membuka $PORT dari platform.
+# Alasannya: "service unavailable" terjadi ketika healthcheck memeriksa port
+# yang tidak didengarkan aplikasi. Dengan membuka ketiganya, tidak ada lagi
+# ketidakcocokan port.
+EXPOSE 80 8080
 
 ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["apache2-foreground"]

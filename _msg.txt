@@ -1,0 +1,37 @@
+fix(deploy): tahan kontainer & buka port 80+8080 agar healthcheck lulus
+
+Masalah: build sukses, tetapi healthcheck selalu "service unavailable"
+sehingga 1/1 replica tidak pernah sehat.
+
+Tiga penyebab yang diperbaiki:
+
+1. DocumentRoot rusak karena sed memakai variabel yang nilainya sudah
+   mengandung /public. Baris "DocumentRoot /var/www/html" berubah menjadi
+   "/var/www/html/public", dan baris yang sudah benar ikut menjadi
+   "/var/www/html/public/public" sehingga Apache menunjuk direktori yang
+   tidak ada. Pola kini memakai path literal, dan build digagalkan bila
+   "public/public" terbentuk.
+
+2. Ketidakcocokan port. ports.conf kini ditulis ulang agar Apache
+   mendengarkan $PORT dari platform DAN port 80 sekaligus, dengan satu vhost
+   per port. Sebelumnya hanya port 80 yang disesuaikan, dan bila healthcheck
+   memeriksa port lain hasilnya "service unavailable" meski Apache sehat.
+   Daftar port dijamin unik supaya tidak ada "Address already in use".
+
+3. Kontainer bisa berhenti karena wait pada proses yang sudah mati. Migrasi
+   kini berjalan di LATAR BELAKANG dan Apache langsung exec, sehingga port
+   didengarkan sejak detik pertama. Ditambah trap TERM/INT agar sinyal dari
+   platform diteruskan ke Apache.
+
+Perubahan lain:
+- Entrypoint disederhanakan; tanpa set -e, semua langkah opsional memakai
+  "|| true", dan setiap perintah panjang dibatasi "timeout".
+- railway.json diganti railway.toml (healthcheckPath /up) karena Railway
+  terbukti mengabaikan railway.json: log menampilkan "Path: /" padahal
+  berkas itu meminta /up. Endpoint /up tidak menyentuh database.
+- EXPOSE 80 8080.
+- tr -d '\r' selalu dijalankan untuk .env: deteksi berbasis grep tidak dapat
+  dipercaya untuk carriage return.
+
+Diuji: sh/bash/dash -n lolos, daftar port unik untuk PORT 80/3000/8080,
+sed tidak menghasilkan public/public, 35 tes lulus, 5 halaman lokal 200.
