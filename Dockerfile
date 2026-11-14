@@ -1,20 +1,42 @@
 # =============================================================================
 # Image produksi PPDB SMK Muhammadiyah 01 Kota Bekasi
 #
-# PHP 8.2 + Apache. Dipakai Railway, Render, dan Docker/VPS mana pun.
+# PHP 8.2 + Apache dengan SATU MPM (mpm_prefork).
+# Dipakai Railway, Render, dan VPS/Docker mana pun.
 #
 # Catatan penting:
-#  - Apache selalu mendengarkan port 80 di dalam image. Port publik diatur
-#    saat kontainer hidup oleh docker-entrypoint.sh, karena $PORT baru
-#    tersedia saat runtime (bukan saat build).
-#  - Tidak ada perintah artisan di tahap build: cache konfigurasi dan
-#    migrasi dijalankan entrypoint agar tidak bergantung pada database.
+#
+#  1. Hanya SATU MPM boleh aktif. Bila mpm_prefork dan mpm_event aktif
+#     bersamaan, Apache berhenti saat start dengan pesan:
+#         AH00534: apache2: Configuration error: More than one MPM loaded.
+#     Akibatnya tidak ada proses yang mendengarkan port, sehingga
+#     healthcheck platform tidak pernah lulus dan deployment dianggap gagal.
+#     Blok "MPM" di bawah mematikan seluruh MPM lebih dulu, lalu hanya
+#     mengaktifkan mpm_prefork, dan MEMVERIFIKASI jumlahnya saat build
+#     agar kesalahan yang sama tidak terulang.
+#
+#  2. Port publik diatur di docker-entrypoint.sh, karena $PORT baru
+#     tersedia saat runtime (disediakan Railway/Render), bukan saat build.
+#
+#  3. Tidak ada perintah artisan di tahap build: database belum tentu
+#     tersedia, dan cache yang dibangun di sini bisa basi. Semua dijalankan
+#     entrypoint.
+#
+#  4. Berkas ini wajib berakhiran LF (bukan CRLF). Lihat .gitattributes.
 # =============================================================================
 
 FROM php:8.2-apache
 
 # -----------------------------------------------------------------------------
 # Dependensi sistem & ekstensi PHP
+#
+# Tidak dipasang ulang (sudah ada di image resmi PHP):
+#   mbstring, tokenizer, xml, ctype, fileinfo, json, openssl, session,
+#   filter, pdo_sqlite, sodium, dan opcache.
+#
+# opcache khususnya TIDAK boleh dikompilasi ulang: base image sudah
+# menjalankan "docker-php-ext-enable opcache", sehingga mengompilasinya lagi
+# menghasilkan modul ganda. Pengaturannya tetap berlaku lewat zz-ppdb.ini.
 # -----------------------------------------------------------------------------
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git \
@@ -34,7 +56,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         zip \
         bcmath \
         intl \
-        opcache \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
@@ -53,27 +74,64 @@ RUN printf '%s\n' \
         > /usr/local/etc/php/conf.d/zz-ppdb.ini
 
 # -----------------------------------------------------------------------------
-# Apache: document root ke public/, rewrite aktif, izinkan .htaccess
+# Apache — paksa hanya satu MPM (mpm_prefork)
+#
+# Gejala bila lebih dari satu MPM aktif:
+#   AH00534: apache2: Configuration error: More than one MPM loaded.
+# Apache langsung berhenti, tidak ada proses yang mendengarkan port, dan
+# healthcheck platform tidak pernah lulus sehingga deployment dianggap gagal.
+#
+# Base image php:8.2-apache resmi memang sudah menjalankan
+#   a2dismod mpm_event && a2enmod mpm_prefork
+# namun bookkeeping a2enmod/a2dismod bisa menyisakan symlink MPM lain
+# (misal mpm_worker dari paket apache2 Debian, atau sisa layer sebelumnya).
+# Karena itu di sini keadaan mods-enabled DIBERSIHKAN langsung, lalu hanya
+# mpm_prefork yang ditautkan. Hasilnya pasti tepat satu MPM, bukan bergantung
+# pada urutan a2enmod.
+#
+# Verifikasi di akhir membuat build GAGAL bila jumlahnya bukan 1, sehingga
+# kesalahan ini ketahuan saat build — bukan setelah kontainer hidup.
+# -----------------------------------------------------------------------------
+RUN set -eux; \
+    mpm_dir=/etc/apache2/mods-enabled; \
+    avail_dir=/etc/apache2/mods-available; \
+    rm -f "$mpm_dir"/mpm_*.load "$mpm_dir"/mpm_*.conf; \
+    ln -sf "$avail_dir/mpm_prefork.load" "$mpm_dir/mpm_prefork.load"; \
+    if [ -f "$avail_dir/mpm_prefork.conf" ]; then \
+        ln -sf "$avail_dir/mpm_prefork.conf" "$mpm_dir/mpm_prefork.conf"; \
+    fi; \
+    a2enmod rewrite headers >/dev/null; \
+    jumlah="$(find "$mpm_dir" -maxdepth 1 -name 'mpm_*.load' | wc -l)"; \
+    echo "Jumlah MPM aktif: ${jumlah}"; \
+    find "$mpm_dir" -maxdepth 1 -name 'mpm_*' -print; \
+    test "${jumlah}" -eq 1; \
+    test -f "$mpm_dir/mpm_prefork.load"
+
+# -----------------------------------------------------------------------------
+# Apache — document root, rewrite, izinkan .htaccess
 #
 # Kutip GANDA dipakai agar ${APACHE_DOCUMENT_ROOT} benar-benar diperluas.
-# Dengan kutip tunggal, nilai literal "${APACHE_DOCUMENT_ROOT}" ikut tertulis
-# ke berkas konfigurasi dan DocumentRoot menjadi path yang tidak ada.
+# Dengan kutip tunggal, nilai literal "${APACHE_DOCUMENT_ROOT}" ikut
+# tertulis ke berkas konfigurasi sehingga DocumentRoot menunjuk direktori
+# yang tidak ada.
 # -----------------------------------------------------------------------------
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 
-RUN sed -ri -e "s!/var/www/html!${APACHE_DOCUMENT_ROOT}!g" \
+RUN set -eux; \
+    sed -ri "s!/var/www/html!${APACHE_DOCUMENT_ROOT}!g" \
         /etc/apache2/sites-available/*.conf \
-        /etc/apache2/conf-available/*.conf \
-    && sed -ri -e "s!AllowOverride None!AllowOverride All!g" /etc/apache2/apache2.conf \
-    && a2enmod rewrite headers \
-    && printf '%s\n' \
+        /etc/apache2/conf-available/*.conf; \
+    sed -ri "s!AllowOverride None!AllowOverride All!g" /etc/apache2/apache2.conf; \
+    printf '%s\n' \
         "<Directory ${APACHE_DOCUMENT_ROOT}>" \
         '    Options FollowSymLinks' \
         '    AllowOverride All' \
         '    Require all granted' \
         '</Directory>' \
-        > /etc/apache2/conf-available/zz-laravel.conf \
-    && a2enconf zz-laravel
+        > /etc/apache2/conf-available/zz-laravel.conf; \
+    a2enconf zz-laravel >/dev/null; \
+    printf '%s\n' 'ServerName localhost' > /etc/apache2/conf-available/zz-servername.conf; \
+    a2enconf zz-servername >/dev/null
 
 # -----------------------------------------------------------------------------
 # Composer
@@ -100,7 +158,8 @@ RUN composer install \
 # -----------------------------------------------------------------------------
 COPY . .
 
-RUN mkdir -p \
+RUN set -eux; \
+    mkdir -p \
         storage/app/public/uploads \
         storage/app/public/berkas \
         storage/app/public/bkk \
@@ -108,9 +167,20 @@ RUN mkdir -p \
         storage/framework/sessions \
         storage/framework/views \
         storage/logs \
-        bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache \
-    && chmod -R 775 storage bootstrap/cache
+        bootstrap/cache; \
+    chown -R www-data:www-data storage bootstrap/cache; \
+    chmod -R 775 storage bootstrap/cache
+
+# -----------------------------------------------------------------------------
+# Verifikasi konfigurasi Apache saat build
+#
+# Menangkap kesalahan konfigurasi (MPM ganda, Directive salah, modul hilang)
+# di tahap build — jauh lebih cepat diketahui daripada menunggu kontainer
+# hidup lalu gagal healthcheck.
+# -----------------------------------------------------------------------------
+RUN set -eux; \
+    apache2ctl -t; \
+    echo "Konfigurasi Apache valid."
 
 # -----------------------------------------------------------------------------
 # Jalankan

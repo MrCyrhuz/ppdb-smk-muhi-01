@@ -4,6 +4,10 @@
 #
 # Dijalankan setiap kontainer hidup. Mengurus hal-hal yang baru bisa
 # diketahui saat runtime: port publik, kunci aplikasi, migrasi database.
+#
+# Berkas ini WAJIB berakhiran LF. Dengan CRLF, shebang terbaca
+# "#!/bin/sh\r" sehingga kontainer gagal start dengan
+# "no such file or directory: /usr/local/bin/docker-entrypoint.sh".
 # =============================================================================
 set -e
 
@@ -11,13 +15,14 @@ PORT="${PORT:-8080}"
 
 # -----------------------------------------------------------------------------
 # 1. Port Apache
-# $PORT hanya ada saat runtime (Railway/Render), jadi penyesuaian harus
-# dilakukan di sini — bukan di Dockerfile.
+#    $PORT hanya tersedia saat runtime (Railway/Render), jadi penyesuaian
+#    harus dilakukan di sini, bukan di Dockerfile.
+#
+#    Hanya baris "Listen 80" yang diubah. ports.conf juga memuat "Listen 443"
+#    di dalam <IfModule ssl_module>; pola yang terlalu longgar akan membuat
+#    keduanya menjadi port yang sama dan Apache gagal bind.
 # -----------------------------------------------------------------------------
 echo "==> Mengatur Apache pada port $PORT"
-# Hanya baris "Listen 80" yang diubah. ports.conf juga memuat "Listen 443"
-# di dalam <IfModule ssl_module>; bila pola dibuat longgar, keduanya menjadi
-# port yang sama dan Apache gagal start karena tidak bisa bind dua kali.
 sed -ri "s!^Listen 80\$!Listen ${PORT}!" /etc/apache2/ports.conf
 sed -ri "s!<VirtualHost \*:80>!<VirtualHost *:${PORT}>!" \
     /etc/apache2/sites-available/000-default.conf
@@ -76,8 +81,8 @@ fi
 # -----------------------------------------------------------------------------
 # 6. Tautan penyimpanan publik & penemuan paket
 #
-# composer install memakai --no-scripts (tanpa .env saat build), sehingga
-# bootstrap/cache/packages.php belum ada. Dijalankan di sini agar pasti.
+#    composer install memakai --no-scripts (tanpa .env saat build), sehingga
+#    bootstrap/cache/packages.php belum ada. Dijalankan di sini agar pasti.
 # -----------------------------------------------------------------------------
 [ -L public/storage ] || php artisan storage:link 2>/dev/null || true
 php artisan package:discover --ansi 2>/dev/null || true

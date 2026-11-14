@@ -1,11 +1,69 @@
+# =============================================================================
+# Normalisasi akhir baris berkas
+#
+# Berkas berikut WAJIB berakhiran LF, karena dipakai di dalam kontainer Linux:
+#   - Dockerfile          : CRLF merusak kelanjutan baris (\\) di RUN
+#   - docker-entrypoint.sh: CRLF membuat shebang terbaca "#!/bin/sh\r",
+#                           sehingga kontainer gagal start dengan
+#                           "no such file or directory"
+#   - *.sh                : alasan yang sama
+#
+# Tanpa pengaturan ini, Git di Windows dengan core.autocrlf=true akan
+# mengubahnya menjadi CRLF saat checkout, dan kerusakannya baru terlihat
+# setelah di-push lalu di-build di server.
+# =============================================================================
+
+# Default: normalisasi ke LF di repositori
 * text=auto eol=lf
 
-*.blade.php diff=html
-*.css diff=css
-*.html diff=html
-*.md diff=markdown
-*.php diff=php
+# Berkas yang wajib LF (tidak boleh diubah Git)
+Dockerfile            text eol=lf
+Dockerfile.*          text eol=lf
+*.dockerignore        text eol=lf
+.dockerignore         text eol=lf
+docker-entrypoint.sh  text eol=lf
+*.sh                  text eol=lf
+.bashrc               text eol=lf
 
-/.github export-ignore
-CHANGELOG.md export-ignore
-.styleci.yml export-ignore
+# Berkas konfigurasi platform — wajib LF agar dibaca benar
+railway.json          text eol=lf
+render.yaml           text eol=lf
+nixpacks.toml         text eol=lf
+fly.toml              text eol=lf
+
+# Berkas PHP & Blade
+*.php                 text eol=lf
+*.blade.php           text eol=lf
+composer.json         text eol=lf
+composer.lock         text eol=lf
+artisan               text eol=lf
+phpunit.xml           text eol=lf
+
+# Berkas web
+*.css                 text eol=lf
+*.js                  text eol=lf
+*.json                text eol=lf
+*.md                  text eol=lf
+*.yml                 text eol=lf
+*.yaml                text eol=lf
+*.env*                text eol=lf
+
+# Berkas biner — jangan diubah sama sekali
+*.png                 binary
+*.jpg                 binary
+*.jpeg                binary
+*.gif                 binary
+*.webp                binary
+*.ico                 binary
+*.svg                 text eol=lf
+*.woff                binary
+*.woff2               binary
+*.ttf                 binary
+*.pdf                 binary
+*.zip                 binary
+*.sqlite              binary
+*.sqlite-journal      binary
+
+# Berkas yang tidak ditampilkan di review GitHub
+composer.lock         linguist-generated
+public/css/app.css    linguist-generated
