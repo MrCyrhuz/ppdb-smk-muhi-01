@@ -47,6 +47,49 @@ else
     log "APP_KEY sudah ada"
 fi
 
+# --- 2b. APP_URL & HTTPS -----------------------------------------------------
+# Railway/Render meneruskan HTTPS, tetapi proxy meneruskannya ke Apache lewat
+# HTTP biasa. Akibatnya Laravel mengira situs berjalan di http:// dan semua
+# URL yang dibuat (action form, aset, redirect) memakai http://.
+#
+# Di browser, halaman https:// yang mengirim form ke http:// akan DIBLOKIR,
+# sehingga login gagal dengan 419 "Page Expired".
+#
+# Perbaikan:
+#   1. Set APP_URL eksplisit dari domain platform
+#   2. Paksa skema https
+#   3. Percayai header X-Forwarded-* dari proxy
+url_publik="${APP_URL:-}"
+[ -z "$url_publik" ] && [ -n "${RAILWAY_PUBLIC_DOMAIN:-}" ] && url_publik="https://${RAILWAY_PUBLIC_DOMAIN}"
+[ -z "$url_publik" ] && [ -n "${RENDER_EXTERNAL_URL:-}" ] && url_publik="${RENDER_EXTERNAL_URL}"
+[ -z "$url_publik" ] && [ -n "${RAILWAY_STATIC_URL:-}" ] && url_publik="https://${RAILWAY_STATIC_URL}"
+
+if [ -n "$url_publik" ]; then
+    case "$url_publik" in
+        http://*|https://*) ;;
+        *) url_publik="https://${url_publik}" ;;
+    esac
+
+    log "APP_URL: $url_publik"
+    set_env APP_URL "$url_publik"
+    export APP_URL="$url_publik"
+
+    # Bila platform menyajikan HTTPS, paksa Laravel membuat URL https.
+    case "$url_publik" in
+        https://*)
+            set_env FORCE_HTTPS true
+            set_env SESSION_SECURE_COOKIE true
+            export FORCE_HTTPS=true SESSION_SECURE_COOKIE=true
+            ;;
+    esac
+else
+    log "APP_URL tidak ditentukan — memakai nilai dari .env"
+fi
+
+# Proxy: percayai X-Forwarded-Proto/Host dari Railway/Render.
+set_env TRUSTED_PROXIES "*"
+export TRUSTED_PROXIES="*"
+
 # --- 3. Database -------------------------------------------------------------
 # Sumber kebenaran, berurutan:
 #   1. DATABASE_URL  (Railway/Render, format URL)
