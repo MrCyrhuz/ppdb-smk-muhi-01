@@ -74,9 +74,13 @@ if [ -z "$APP_URL" ]; then
 fi
 
 # -----------------------------------------------------------------------------
-# 6. Tautan penyimpanan publik
+# 6. Tautan penyimpanan publik & penemuan paket
+#
+# composer install memakai --no-scripts (tanpa .env saat build), sehingga
+# bootstrap/cache/packages.php belum ada. Dijalankan di sini agar pasti.
 # -----------------------------------------------------------------------------
 [ -L public/storage ] || php artisan storage:link 2>/dev/null || true
+php artisan package:discover --ansi 2>/dev/null || true
 
 # -----------------------------------------------------------------------------
 # 7. Migrasi database
