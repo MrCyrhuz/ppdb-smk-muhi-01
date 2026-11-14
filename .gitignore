@@ -51,3 +51,8 @@ Thumbs.db
 /img_*.png
 /9_tmp.png
 /public/9_tmp.png
+
+# Berkas sementara
+_msg.txt
+_uji*.sh
+_commit_msg.txt
