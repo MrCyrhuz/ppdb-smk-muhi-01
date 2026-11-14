@@ -119,7 +119,18 @@ mkdir -p \
 
 chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
 chmod -R 775 storage bootstrap/cache 2>/dev/null || true
-touch database/database.sqlite 2>/dev/null || true
+
+# Berkas SQLite cadangan: hanya dibuat bila belum ada, lalu dijadikan milik
+# www-data.
+#
+# Bila `touch` dijalankan tanpa chown, berkasnya milik root mode 644 sementara
+# PHP berjalan sebagai www-data -> "attempt to write a readonly database".
+# Persis galat yang muncul di log saat aplikasi jatuh ke SQLite.
+mkdir -p database 2>/dev/null || true
+[ -f database/database.sqlite ] || touch database/database.sqlite 2>/dev/null || true
+chown -R www-data:www-data database 2>/dev/null || true
+chmod 775 database 2>/dev/null || true
+chmod 664 database/database.sqlite 2>/dev/null || true
 
 [ -L public/storage ] || php artisan storage:link >/dev/null 2>&1 || true
 php artisan package:discover >/dev/null 2>&1 || true

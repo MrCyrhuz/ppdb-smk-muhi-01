@@ -179,9 +179,19 @@ RUN set -eux; \
         storage/framework/sessions \
         storage/framework/views \
         storage/logs \
-        bootstrap/cache; \
-    chown -R www-data:www-data storage bootstrap/cache; \
-    chmod -R 775 storage bootstrap/cache
+        bootstrap/cache \
+        database; \
+    touch database/database.sqlite; \
+    chown -R www-data:www-data storage bootstrap/cache database; \
+    chmod -R 775 storage bootstrap/cache database; \
+    chmod 664 database/database.sqlite
+
+# -----------------------------------------------------------------------------
+# Port 80 tetap didengarkan sebagai cadangan, tetapi JANGAN diekspos.
+#
+# Healthcheck Railway hanya memeriksa satu port: $PORT yang disuntikkan saat
+# runtime. Mengekspos port kedua membuat platform bisa menebak port yang salah.
+# -----------------------------------------------------------------------------
 
 # -----------------------------------------------------------------------------
 # Verifikasi konfigurasi Apache saat build
@@ -200,11 +210,7 @@ RUN set -eux; \
 COPY docker-entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
-# Dua port dibuka: 80 dan 8080. Entrypoint juga membuka $PORT dari platform.
-# Alasannya: "service unavailable" terjadi ketika healthcheck memeriksa port
-# yang tidak didengarkan aplikasi. Dengan membuka ketiganya, tidak ada lagi
-# ketidakcocokan port.
-EXPOSE 80 8080
+EXPOSE 8080
 
 ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["apache2-foreground"]
