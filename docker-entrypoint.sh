@@ -32,6 +32,16 @@ if [ -z "$APP_KEY" ]; then
     php artisan key:generate --force || true
 fi
 
+# APP_URL: platform menyediakan RAILWAY_PUBLIC_DOMAIN / RENDER_EXTERNAL_URL
+if [ -z "$APP_URL" ]; then
+    if [ -n "$RAILWAY_PUBLIC_DOMAIN" ]; then
+        export APP_URL="https://$RAILWAY_PUBLIC_DOMAIN"
+    elif [ -n "$RENDER_EXTERNAL_URL" ]; then
+        export APP_URL="$RENDER_EXTERNAL_URL"
+    fi
+    echo "==> APP_URL: ${APP_URL:-(tidak terdeteksi)}"
+fi
+
 # Tunggu database siap, lalu migrasi
 echo "==> Menjalankan migrasi"
 i=0
@@ -44,6 +54,23 @@ until php artisan migrate --force --no-interaction; do
     echo "    database belum siap, coba lagi dalam 5 detik ($i/12)"
     sleep 5
 done
+
+# Isi data awal sekali saja: akun admin + bank soal asesmen.
+# Dijalankan hanya bila tabel users masih kosong, agar tidak menimpa data.
+jumlah_user=$(php artisan tinker --execute="echo \App\Models\User::count();" 2>/dev/null | tail -1 | tr -d '[:space:]')
+
+if [ "$jumlah_user" = "0" ]; then
+    echo "==> Database kosong — memuat data awal (admin + bank soal)"
+    if [ -n "$ADMIN_PASSWORD" ]; then
+        php artisan db:seed --class=ProduksiSeeder --force || true
+    else
+        php artisan db:seed --class=AssessmentSeeder --force || true
+        echo "    ADMIN_PASSWORD belum diisi — akun admin dilewati."
+        echo "    Isi ADMIN_EMAIL & ADMIN_PASSWORD, lalu jalankan ulang service."
+    fi
+else
+    echo "==> Database sudah terisi ($jumlah_user pengguna) — seeder dilewati"
+fi
 
 # Cache konfigurasi & rute agar cepat
 echo "==> Membangun cache"

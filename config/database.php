@@ -17,7 +17,26 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'sqlite'),
+    /*
+    |--------------------------------------------------------------------------
+    | Koneksi Database Default
+    |--------------------------------------------------------------------------
+    |
+    | Railway, Render, dan Heroku menyuntikkan DATABASE_URL tanpa mengisi
+    | DB_CONNECTION. Bila itu terjadi, driver diturunkan dari skema URL agar
+    | aplikasi tidak keliru memakai SQLite (yang tidak persisten di server).
+    |
+    */
+
+    'default' => env('DB_CONNECTION') ?: (function () {
+        $url = env('DATABASE_URL');
+
+        if (blank($url)) {
+            return 'sqlite';
+        }
+
+        return str_starts_with($url, 'postgres') ? 'pgsql' : 'mysql';
+    })(),
 
     /*
     |--------------------------------------------------------------------------
