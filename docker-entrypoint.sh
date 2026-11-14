@@ -2,11 +2,29 @@
 # =============================================================================
 # Entrypoint kontainer PPDB
 #
-# Dijalankan setiap kontainer hidup. Menyiapkan aplikasi tanpa mengulang
-# langkah yang sudah tertanam di image (dependensi & aset sudah ada).
+# Dijalankan setiap kontainer hidup. Mengurus hal-hal yang baru bisa
+# diketahui saat runtime: port publik, kunci aplikasi, migrasi database.
 # =============================================================================
 set -e
 
+PORT="${PORT:-8080}"
+
+# -----------------------------------------------------------------------------
+# 1. Port Apache
+# $PORT hanya ada saat runtime (Railway/Render), jadi penyesuaian harus
+# dilakukan di sini — bukan di Dockerfile.
+# -----------------------------------------------------------------------------
+echo "==> Mengatur Apache pada port $PORT"
+# Hanya baris "Listen 80" yang diubah. ports.conf juga memuat "Listen 443"
+# di dalam <IfModule ssl_module>; bila pola dibuat longgar, keduanya menjadi
+# port yang sama dan Apache gagal start karena tidak bisa bind dua kali.
+sed -ri "s!^Listen 80\$!Listen ${PORT}!" /etc/apache2/ports.conf
+sed -ri "s!<VirtualHost \*:80>!<VirtualHost *:${PORT}>!" \
+    /etc/apache2/sites-available/000-default.conf
+
+# -----------------------------------------------------------------------------
+# 2. Direktori penyimpanan
+# -----------------------------------------------------------------------------
 echo "==> Menyiapkan direktori penyimpanan"
 mkdir -p \
     storage/app/public/uploads \
@@ -17,32 +35,35 @@ mkdir -p \
     storage/framework/views \
     storage/logs \
     bootstrap/cache
-chown -R www-data:www-data storage bootstrap/cache || true
-chmod -R 775 storage bootstrap/cache || true
+chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
+chmod -R 775 storage bootstrap/cache 2>/dev/null || true
 
-# Berkas SQLite tidak ikut image (.dockerignore). Bila DATABASE_URL belum
-# tersedia dan aplikasi jatuh ke SQLite, berkasnya harus ada agar migrasi
-# tidak gagal dengan "database file does not exist".
+# Berkas SQLite tidak ikut image (.dockerignore), jadi perlu dibuat ulang.
+# Tanpa ini migrasi gagal: "Database file at path does not exist".
+touch database/database.sqlite 2>/dev/null || true
+
+# -----------------------------------------------------------------------------
+# 3. Pemeriksaan database
+# -----------------------------------------------------------------------------
 if [ -z "$DATABASE_URL" ] && [ -z "$DB_CONNECTION" ]; then
-    echo "==> PERINGATAN: DATABASE_URL belum ada — memakai SQLite sementara."
-    echo "    Tambahkan database MySQL/PostgreSQL di Railway, karena SQLite"
-    echo "    akan hilang setiap kali service di-restart."
-fi
-touch database/database.sqlite || true
-
-# Tautan penyimpanan publik (gambar unggahan)
-if [ ! -L public/storage ]; then
-    php artisan storage:link || true
+    echo "==> PERINGATAN: DATABASE_URL belum tersedia — memakai SQLite."
+    echo "    Tambahkan database MySQL/PostgreSQL di panel hosting, karena"
+    echo "    SQLite akan terhapus setiap kali service di-restart."
 fi
 
-# Kunci aplikasi: dipakai bila platform belum menyediakan APP_KEY
+# -----------------------------------------------------------------------------
+# 4. Kunci aplikasi
+# -----------------------------------------------------------------------------
 if [ -z "$APP_KEY" ]; then
-    echo "==> APP_KEY kosong — membuat baru (sementara)"
-    echo "    PENTING: set APP_KEY di environment agar sesi tidak putus saat restart."
+    echo "==> APP_KEY kosong — membuat sementara."
+    echo "    PENTING: isi APP_KEY di environment, karena tanpa itu semua"
+    echo "    pengguna logout setiap kali kontainer di-restart."
     php artisan key:generate --force || true
 fi
 
-# APP_URL: platform menyediakan RAILWAY_PUBLIC_DOMAIN / RENDER_EXTERNAL_URL
+# -----------------------------------------------------------------------------
+# 5. URL aplikasi
+# -----------------------------------------------------------------------------
 if [ -z "$APP_URL" ]; then
     if [ -n "$RAILWAY_PUBLIC_DOMAIN" ]; then
         export APP_URL="https://$RAILWAY_PUBLIC_DOMAIN"
@@ -52,41 +73,53 @@ if [ -z "$APP_URL" ]; then
     echo "==> APP_URL: ${APP_URL:-(tidak terdeteksi)}"
 fi
 
-# Tunggu database siap, lalu migrasi
+# -----------------------------------------------------------------------------
+# 6. Tautan penyimpanan publik
+# -----------------------------------------------------------------------------
+[ -L public/storage ] || php artisan storage:link 2>/dev/null || true
+
+# -----------------------------------------------------------------------------
+# 7. Migrasi database
+# -----------------------------------------------------------------------------
 echo "==> Menjalankan migrasi"
-i=0
+percobaan=0
 until php artisan migrate --force --no-interaction; do
-    i=$((i + 1))
-    if [ "$i" -ge 12 ]; then
-        echo "==> Migrasi gagal setelah $i percobaan. Kontainer dihentikan."
+    percobaan=$((percobaan + 1))
+    if [ "$percobaan" -ge 10 ]; then
+        echo "==> Migrasi gagal setelah $percobaan percobaan. Kontainer dihentikan."
         exit 1
     fi
-    echo "    database belum siap, coba lagi dalam 5 detik ($i/12)"
+    echo "    database belum siap, menunggu 5 detik ($percobaan/10)"
     sleep 5
 done
 
-# Isi data awal sekali saja: akun admin + bank soal asesmen.
-# Dijalankan hanya bila tabel users masih kosong, agar tidak menimpa data.
-jumlah_user=$(php artisan tinker --execute="echo \App\Models\User::count();" 2>/dev/null | tail -1 | tr -d '[:space:]')
+# -----------------------------------------------------------------------------
+# 8. Data awal (hanya bila database masih kosong)
+# -----------------------------------------------------------------------------
+jumlah_user=$(php artisan tinker --execute="echo \App\Models\User::count();" 2>/dev/null | tr -dc '0-9' || echo "0")
+jumlah_user=${jumlah_user:-0}
 
 if [ "$jumlah_user" = "0" ]; then
-    echo "==> Database kosong — memuat data awal (admin + bank soal)"
+    echo "==> Database kosong — memuat data awal"
+
     if [ -n "$ADMIN_PASSWORD" ]; then
         php artisan db:seed --class=ProduksiSeeder --force || true
     else
         php artisan db:seed --class=AssessmentSeeder --force || true
         echo "    ADMIN_PASSWORD belum diisi — akun admin dilewati."
-        echo "    Isi ADMIN_EMAIL & ADMIN_PASSWORD, lalu jalankan ulang service."
+        echo "    Isi ADMIN_EMAIL & ADMIN_PASSWORD lalu restart service."
     fi
 else
-    echo "==> Database sudah terisi ($jumlah_user pengguna) — seeder dilewati"
+    echo "==> Database sudah berisi $jumlah_user pengguna — seeder dilewati"
 fi
 
-# Cache konfigurasi & rute agar cepat
+# -----------------------------------------------------------------------------
+# 9. Cache
+# -----------------------------------------------------------------------------
 echo "==> Membangun cache"
 php artisan config:cache || true
 php artisan route:cache || true
 php artisan view:cache || true
 
-echo "==> Siap. Mendengarkan di port ${PORT:-8080}"
+echo "==> Siap. Apache mendengarkan pada port $PORT"
 exec "$@"
