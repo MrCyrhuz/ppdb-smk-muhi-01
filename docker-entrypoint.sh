@@ -82,7 +82,73 @@ touch database/database.sqlite 2>/dev/null || true
 [ -L public/storage ] || php artisan storage:link >/dev/null 2>&1 || true
 php artisan package:discover >/dev/null 2>&1 || true
 
-# --- 5. Port Apache ----------------------------------------------------------
+# --- 5. Paksa TEPAT SATU MPM (mpm_prefork) -----------------------------------
+# Diulang DI RUNTIME, bukan hanya saat build.
+#
+# Sebabnya: `apache2ctl -t` LULUS saat build ("Konfigurasi Apache valid.")
+# tetapi GAGAL saat runtime dengan AH00534. Artinya MPM kedua muncul setelah
+# image selesai dibuat. Daripada menebak dari mana asalnya, invariannya
+# ditegakkan tepat sebelum Apache dijalankan — apa pun keadaan image-nya.
+#
+# Diagnostik ikut dicetak: daftar berkas mpm_* dan setiap baris LoadModule mpm
+# di seluruh pohon konfigurasi, supaya sumbernya terlihat bila masih gagal.
+paksa_satu_mpm() {
+    mpm_dir=/etc/apache2/mods-enabled
+    avail_dir=/etc/apache2/mods-available
+
+    [ -d "$mpm_dir" ] || { log "PERINGATAN: $mpm_dir tidak ada"; return 0; }
+
+    rm -f "$mpm_dir"/mpm_*.load "$mpm_dir"/mpm_*.conf 2>/dev/null || true
+
+    if [ -f "$avail_dir/mpm_prefork.load" ]; then
+        ln -sf "$avail_dir/mpm_prefork.load" "$mpm_dir/mpm_prefork.load" 2>/dev/null || true
+    else
+        log "PERINGATAN: $avail_dir/mpm_prefork.load tidak ada"
+    fi
+    if [ -f "$avail_dir/mpm_prefork.conf" ]; then
+        ln -sf "$avail_dir/mpm_prefork.conf" "$mpm_dir/mpm_prefork.conf" 2>/dev/null || true
+    fi
+
+    log "Berkas MPM di mods-enabled:"
+    ls -1 "$mpm_dir" 2>/dev/null | grep '^mpm_' | sed 's/^/    /' || true
+
+    # Netralkan berkas MPM selain prefork. Bila ada konfigurasi lain yang
+    # memuatnya lewat jalur absolut (bukan symlink mods-enabled), isinya kini
+    # kosong sehingga tidak ada LoadModule yang dihasilkan.
+    for f in "$avail_dir"/mpm_*.load; do
+        [ -f "$f" ] || continue
+        case "$f" in
+            */mpm_prefork.load) continue ;;
+        esac
+        : > "$f" 2>/dev/null || true
+        log "Dinonaktifkan: $f"
+    done
+
+    # Penjaga terakhir: berkas konfigurasi LAIN bisa memuat MPM lewat jalur
+    # absolut atau langsung menulis LoadModule. Apa pun yang bukan prefork
+    # dikomentari di seluruh pohon konfigurasi Apache.
+    for f in $(grep -rl 'LoadModule.*mpm' /etc/apache2/ 2>/dev/null); do
+        case "$f" in
+            */mpm_prefork.load) continue ;;
+        esac
+        sed -i '/LoadModule.*mpm_\(event\|worker\|itk\|winnt\|netware\|os2\)/s/^/# /' "$f" 2>/dev/null || true
+    done
+
+    log "LoadModule mpm di seluruh konfigurasi:"
+    grep -rn 'LoadModule.*mpm' /etc/apache2/ 2>/dev/null | sed 's/^/    /' || true
+
+    # Hitung yang BENAR-BENAR aktif (tanpa komentar, tanpa duplikat jalur).
+    aktif=$(grep -rh '^[[:space:]]*LoadModule.*mpm_' /etc/apache2/ 2>/dev/null \
+        | grep -v 'mpm_prefork' | wc -l)
+    log "LoadModule mpm selain prefork yang aktif: ${aktif}"
+    if [ "${aktif:-0}" -ne 0 ]; then
+        log "PERINGATAN: masih ada MPM lain aktif — Apache mungkin menolak start"
+    fi
+}
+
+paksa_satu_mpm
+
+# --- 6. Port Apache ----------------------------------------------------------
 # Apache dibuat mendengarkan DUA port: $PORT dari platform DAN 80.
 #
 # Alasannya: "service unavailable" berarti ada ketidakcocokan antara port yang

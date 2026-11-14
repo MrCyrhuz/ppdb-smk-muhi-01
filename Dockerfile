@@ -101,9 +101,14 @@ RUN set -eux; \
         ln -sf "$avail_dir/mpm_prefork.conf" "$mpm_dir/mpm_prefork.conf"; \
     fi; \
     a2enmod rewrite headers >/dev/null; \
+    for f in "$avail_dir"/mpm_*.load; do \
+        case "$f" in */mpm_prefork.load) continue ;; esac; \
+        : > "$f"; \
+    done; \
     jumlah="$(find "$mpm_dir" -maxdepth 1 -name 'mpm_*.load' | wc -l)"; \
     echo "Jumlah MPM aktif: ${jumlah}"; \
     find "$mpm_dir" -maxdepth 1 -name 'mpm_*' -print; \
+    grep -rn 'LoadModule.*mpm' /etc/apache2/ || true; \
     test "${jumlah}" -eq 1; \
     test -f "$mpm_dir/mpm_prefork.load"
 
