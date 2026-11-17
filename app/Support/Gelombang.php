@@ -7,54 +7,57 @@ use Carbon\CarbonImmutable;
 /**
  * Tiga gelombang pendaftaran SPMB.
  *
- * Jadwal mengikuti pola tiap periode: Desember sampai April.
- * Untuk periode 2027/2028 (mulai Des 2026):
+ * Acuan tahun: tahun ajaran = tahun murid masuk sekolah.
+ * Untuk SPMB 2027/2028 (murid masuk Juli 2027):
  *
- *   Gelombang 1 : 01 Des 2026 – 31 Des 2026
+ *   Gelombang 1 : 01 Des 2026 – 31 Des 2026   (Desember TAHUN SEBELUM masuk)
  *   Gelombang 2 : 01 Jan 2027 – 28 Feb 2027
  *   Gelombang 3 : 01 Mar 2027 – 30 Apr 2027
  *
- * Tanggal dihitung dari tahun ajaran berjalan, jadi jadwal 2028/2029
- * otomatis bergeser satu tahun tanpa mengubah kode.
+ * Karena tahunnya diturunkan dari PeriodeSpmb::tahunPendek() (tahun masuk),
+ * jadwal periode berikutnya otomatis bergeser satu tahun.
  */
 class Gelombang
 {
     /**
-     * Definisi tiap gelombang.
-     * 'mulai' dan 'selesai' memakai bulan/tanggal; tahunnya mengikuti periode.
+     * Definisi tiap gelombang. Tahun dihitung relatif terhadap tahun MASUK:
+     * 'geser' = -1 berarti tahun sebelum tahun masuk (Desember).
      */
     public const DAFTAR = [
         'gelombang1' => [
-            'nama'    => 'Gelombang 1',
-            'sub'     => 'Desember',
+            'nama'        => 'Gelombang 1',
+            'sub'         => 'Desember',
+            'geser'       => -1,
             'bulan_awal'  => 12,
             'hari_awal'   => 1,
             'bulan_akhir' => 12,
             'hari_akhir'  => 31,
-            'benefit' => 'Diskon biaya pendidikan 10%',
+            'benefit'     => 'Diskon biaya pendidikan 10%',
         ],
         'gelombang2' => [
-            'nama'    => 'Gelombang 2',
-            'sub'     => 'Januari – Februari',
+            'nama'        => 'Gelombang 2',
+            'sub'         => 'Januari – Februari',
+            'geser'       => 0,
             'bulan_awal'  => 1,
             'hari_awal'   => 1,
             'bulan_akhir' => 2,
             'hari_akhir'  => 28,
-            'benefit' => 'Diskon biaya pendidikan 5%',
+            'benefit'     => 'Diskon biaya pendidikan 5%',
         ],
         'gelombang3' => [
-            'nama'    => 'Gelombang 3',
-            'sub'     => 'Maret – April',
+            'nama'        => 'Gelombang 3',
+            'sub'         => 'Maret – April',
+            'geser'       => 0,
             'bulan_awal'  => 3,
             'hari_awal'   => 1,
             'bulan_akhir' => 4,
             'hari_akhir'  => 30,
-            'benefit' => 'Biaya normal',
+            'benefit'     => 'Biaya normal',
         ],
     ];
 
-    /** Tahun pertama periode: 2027 (dari 2027/2028). */
-    private static function tahunAwal(?CarbonImmutable $saat = null): int
+    /** Tahun murid masuk sekolah: 2027 untuk periode 2027/2028. */
+    private static function tahunMasuk(?CarbonImmutable $saat = null): int
     {
         return (int) PeriodeSpmb::tahunPendek($saat);
     }
@@ -67,13 +70,11 @@ class Gelombang
             return null;
         }
 
-        // Gelombang 1 mulai Desember pada tahun PERTAMA periode.
-        // Gelombang 2 dan 3 mulai pada tahun BERIKUTNYA.
-        $tahun = $g['bulan_awal'] === 12
-            ? self::tahunAwal($saat)
-            : self::tahunAwal($saat) + 1;
+        $tahun = self::tahunMasuk($saat) + $g['geser'];
 
-        return CarbonImmutable::now()->setDate($tahun, $g['bulan_awal'], $g['hari_awal'])->setTime(0, 0, 0);
+        return CarbonImmutable::now()
+            ->setDate($tahun, $g['bulan_awal'], $g['hari_awal'])
+            ->setTime(0, 0, 0);
     }
 
     /** Tanggal akhir satu gelombang (23:59:59). */
@@ -84,11 +85,11 @@ class Gelombang
             return null;
         }
 
-        $tahun = $g['bulan_akhir'] === 12
-            ? self::tahunAwal($saat)
-            : self::tahunAwal($saat) + 1;
+        $tahun = self::tahunMasuk($saat) + $g['geser'];
 
-        return CarbonImmutable::now()->setDate($tahun, $g['bulan_akhir'], $g['hari_akhir'])->endOfDay();
+        return CarbonImmutable::now()
+            ->setDate($tahun, $g['bulan_akhir'], $g['hari_akhir'])
+            ->endOfDay();
     }
 
     /** Status: 'belum' | 'dibuka' | 'ditutup'. */
@@ -149,14 +150,14 @@ class Gelombang
             $selesai = self::selesai($kode, $saat);
 
             $hasil[] = [
-                'kode'     => $kode,
-                'nama'     => $g['nama'],
-                'sub'      => $g['sub'],
-                'benefit'  => $g['benefit'],
-                'mulai'    => $mulai,
-                'selesai'  => $selesai,
-                'status'   => self::status($kode, $saat),
-                'rentang'  => $mulai && $selesai
+                'kode'    => $kode,
+                'nama'    => $g['nama'],
+                'sub'     => $g['sub'],
+                'benefit' => $g['benefit'],
+                'mulai'   => $mulai,
+                'selesai' => $selesai,
+                'status'  => self::status($kode, $saat),
+                'rentang' => $mulai && $selesai
                     ? $mulai->translatedFormat('d M Y') . ' – ' . $selesai->translatedFormat('d M Y')
                     : '—',
             ];

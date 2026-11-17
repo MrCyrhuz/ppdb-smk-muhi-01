@@ -3,27 +3,34 @@
 namespace App\Support;
 
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\Cache;
 
 /**
  * Periode SPMB — menentukan TAHUN AJARAN secara otomatis dari kalender.
  *
- * Aturan: penerimaan murid baru dimulai bulan DESEMBER untuk tahun ajaran
- * berikutnya. Jadi:
+ * PENTING — acuan yang dipakai:
+ * SPMB yang dibuka Desember 2026 sampai April 2027 adalah penerimaan untuk
+ * tahun ajaran 2027/2028 (murid masuk Juli 2027). Jadi tahun ajaran selalu
+ * SATU TAHUN DI ATAS tahun pendaftaran dibuka:
  *
- *   Des 2026 … Nov 2027  ->  SPMB 2027/2028
- *   Des 2027 … Nov 2028  ->  SPMB 2028/2029
+ *   Des 2025 – Apr 2026  ->  SPMB 2026/2027
+ *   Des 2026 – Apr 2027  ->  SPMB 2027/2028   <-- periode sekolah saat ini
+ *   Des 2027 – Apr 2028  ->  SPMB 2028/2029
  *
- * Dengan begitu tampilan "SPMB 2027" berubah sendiri tiap Desember tanpa
- * perlu mengubah kode atau variabel apa pun.
+ * Karena itu:
+ *   - Jan … Jun 2027 -> masih menuju 2027/2028
+ *   - Jul … Nov 2027 -> menuju 2028/2029 (persiapan pendaftaran berikutnya)
+ *   - Des 2027       -> 2028/2029 dimulai
  *
  * Tahun bisa ditimpa lewat env TAHUN_AJARAN bila sekolah ingin mengunci
  * tahun tertentu (mis. untuk pengujian atau arsip).
  */
 class PeriodeSpmb
 {
-    /** Bulan mulai periode SPMB (Desember). */
+    /** Bulan mulai pendaftaran gelombang 1 (Desember). */
     public const BULAN_MULAI = 12;
+
+    /** Bulan murid baru masuk sekolah (Juli). */
+    public const BULAN_MASUK = 7;
 
     /**
      * Tahun ajaran untuk tanggal tertentu, format "2027/2028".
@@ -37,31 +44,25 @@ class PeriodeSpmb
 
         $saat ??= CarbonImmutable::now();
 
-        // Desember = sudah masuk periode tahun ajaran berikutnya.
-        $tahunAwal = $saat->month >= self::BULAN_MULAI
-            ? $saat->year
-            : $saat->year - 1;
+        // Tahun murid masuk sekolah:
+        //   Desember tahun N  -> murid masuk N+1
+        //   Januari..Juni N   -> murid masuk N
+        //   Juli..November N  -> murid masuk N+1 (persiapan periode berikutnya)
+        if ($saat->month >= self::BULAN_MULAI) {
+            $tahunMasuk = $saat->year + 1;
+        } elseif ($saat->month >= self::BULAN_MASUK) {
+            $tahunMasuk = $saat->year + 1;
+        } else {
+            $tahunMasuk = $saat->year;
+        }
 
-        return $tahunAwal . '/' . ($tahunAwal + 1);
-    }
-
-    /**
-     * Buat tanggal pada periode berjalan tanpa terpengaruh "sekarang".
-     *
-     * CarbonImmutable::create() mengisi bagian yang tidak diberikan dari
-     * waktu sekarang, sehingga bulan bisa tertimpa. setDate() eksplisit
-     * memastikan tahun/bulan/tanggal yang kita maksud benar-benar dipakai.
-     */
-    private static function tanggal(int $tahun, int $bulan, int $hari): CarbonImmutable
-    {
-        return CarbonImmutable::now()
-            ->setDate($tahun, $bulan, $hari)
-            ->setTime(0, 0, 0);
+        // Tahun ajaran dinamai dari tahun masuk: masuk 2027 -> "2027/2028".
+        return $tahunMasuk . '/' . ($tahunMasuk + 1);
     }
 
     /**
      * Label pendek untuk tampilan: "SPMB 2027".
-     * Mengambil angka depan tahun ajaran.
+     * Mengambil angka depan tahun ajaran (tahun murid masuk).
      */
     public static function label(?CarbonImmutable $saat = null): string
     {
@@ -74,23 +75,29 @@ class PeriodeSpmb
         return explode('/', self::tahunAjaran($saat))[0];
     }
 
-    /** Awal periode: 1 Desember tahun pertama. */
+    /**
+     * Awal periode pendaftaran: 1 Desember pada tahun SEBELUM tahun masuk.
+     * Untuk 2027/2028 -> 1 Desember 2026.
+     */
     public static function mulai(?CarbonImmutable $saat = null): CarbonImmutable
     {
-        $tahun = (int) self::tahunPendek($saat);
+        $tahunMasuk = (int) self::tahunPendek($saat);
 
-        return self::tanggal($tahun, self::BULAN_MULAI, 1);
+        return self::tanggal($tahunMasuk - 1, self::BULAN_MULAI, 1);
     }
 
-    /** Akhir periode: 30 November tahun kedua. */
+    /**
+     * Akhir periode pendaftaran: 30 April pada tahun masuk.
+     * Untuk 2027/2028 -> 30 April 2027.
+     */
     public static function selesai(?CarbonImmutable $saat = null): CarbonImmutable
     {
-        $tahun = (int) self::tahunPendek($saat);
+        $tahunMasuk = (int) self::tahunPendek($saat);
 
-        return self::tanggal($tahun + 1, self::BULAN_MULAI - 1, 30)->endOfDay();
+        return self::tanggal($tahunMasuk, 4, 30)->endOfDay();
     }
 
-    /** Apakah tanggal berada dalam periode SPMB yang sedang berjalan? */
+    /** Apakah tanggal berada dalam rentang pendaftaran periode ini? */
     public static function sedangBerjalan(?CarbonImmutable $saat = null): bool
     {
         $saat ??= CarbonImmutable::now();
@@ -110,5 +117,19 @@ class PeriodeSpmb
         }
 
         return $hasil;
+    }
+
+    /**
+     * Buat tanggal tanpa terpengaruh "sekarang".
+     *
+     * CarbonImmutable::create() mengisi bagian yang tidak diberikan dari
+     * waktu sekarang, sehingga bulan/tahun bisa tertimpa. setDate() eksplisit
+     * memastikan nilai yang kita maksud benar-benar dipakai.
+     */
+    private static function tanggal(int $tahun, int $bulan, int $hari): CarbonImmutable
+    {
+        return CarbonImmutable::now()
+            ->setDate($tahun, $bulan, $hari)
+            ->setTime(0, 0, 0);
     }
 }

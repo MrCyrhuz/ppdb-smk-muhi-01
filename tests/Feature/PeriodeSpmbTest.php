@@ -19,44 +19,42 @@ class PeriodeSpmbTest extends TestCase
 
     /* ---------- Tahun ajaran otomatis ---------- */
 
-    public function test_desember_mulai_tahun_ajaran_baru(): void
+    public function test_desember_2026_masuk_tahun_ajaran_2027_2028(): void
     {
-        // Des 2026 = AWAL tahun ajaran 2026/2027, tampil sebagai "SPMB 2026".
-        // Inilah yang diminta: SPMB yang berjalan Des 2026–Apr 2027 adalah
-        // penerimaan untuk tahun ajaran 2026/2027.
-        $this->assertSame('2026/2027', PeriodeSpmb::tahunAjaran(CarbonImmutable::parse('2026-12-01')));
-        $this->assertSame('SPMB 2026', 'SPMB ' . PeriodeSpmb::tahunPendek(CarbonImmutable::parse('2026-12-01')));
+        // Acuan sekolah: SPMB yang dibuka Des 2026 adalah untuk 2027/2028.
+        $des = CarbonImmutable::parse('2026-12-01');
+        $this->assertSame('2027/2028', PeriodeSpmb::tahunAjaran($des));
+        $this->assertSame('SPMB 2027', PeriodeSpmb::label($des));
     }
 
-    public function test_november_masih_tahun_ajaran_sebelumnya(): void
+    public function test_november_2026_sudah_menuju_2027_2028(): void
     {
-        // 30 Nov 2026 -> masih tahun ajaran 2025/2026 (periode sebelumnya)
-        $this->assertSame('2025/2026', PeriodeSpmb::tahunAjaran(CarbonImmutable::parse('2026-11-30')));
+        // Hari ini (18 Nov 2026) harus menampilkan 2027/2028, bukan 2025/2026.
+        $this->assertSame('2027/2028', PeriodeSpmb::tahunAjaran(CarbonImmutable::parse('2026-11-18')));
+        $this->assertSame('SPMB 2027', PeriodeSpmb::label(CarbonImmutable::parse('2026-11-18')));
     }
 
-    public function test_tahun_berganti_otomatis_setahun_kemudian(): void
+    public function test_sepanjang_periode_pendaftaran_tahun_sama(): void
     {
-        // Des 2027 -> 2027/2028, tampil "SPMB 2027" — naik satu tahun sendiri.
-        $this->assertSame('2027/2028', PeriodeSpmb::tahunAjaran(CarbonImmutable::parse('2027-12-01')));
-        $this->assertSame(
-            'SPMB 2027',
-            'SPMB ' . PeriodeSpmb::tahunPendek(CarbonImmutable::parse('2027-12-01'))
-        );
-    }
-
-    public function test_tiga_periode_berurutan_naik_satu_tahun(): void
-    {
-        $this->assertSame('2025/2026', PeriodeSpmb::tahunAjaran(CarbonImmutable::parse('2025-12-10')));
-        $this->assertSame('2026/2027', PeriodeSpmb::tahunAjaran(CarbonImmutable::parse('2026-12-10')));
-        $this->assertSame('2027/2028', PeriodeSpmb::tahunAjaran(CarbonImmutable::parse('2027-12-10')));
-    }
-
-    public function test_januari_sampai_april_masih_periode_sama(): void
-    {
-        // Jan–Apr 2027 masih dalam tahun ajaran 2026/2027 yang mulai Des 2026.
-        foreach (['2027-01-15', '2027-03-10', '2027-04-30'] as $tgl) {
-            $this->assertSame('2026/2027', PeriodeSpmb::tahunAjaran(CarbonImmutable::parse($tgl)), $tgl);
+        // Des 2026 sampai Apr 2027 semuanya 2027/2028.
+        foreach (['2026-12-01', '2027-01-15', '2027-02-28', '2027-04-30'] as $tgl) {
+            $this->assertSame('2027/2028', PeriodeSpmb::tahunAjaran(CarbonImmutable::parse($tgl)), $tgl);
         }
+    }
+
+    public function test_tahun_naik_satu_setiap_periode_berikutnya(): void
+    {
+        $this->assertSame('2026/2027', PeriodeSpmb::tahunAjaran(CarbonImmutable::parse('2025-12-10')));
+        $this->assertSame('2027/2028', PeriodeSpmb::tahunAjaran(CarbonImmutable::parse('2026-12-10')));
+        $this->assertSame('2028/2029', PeriodeSpmb::tahunAjaran(CarbonImmutable::parse('2027-12-10')));
+        $this->assertSame('2029/2030', PeriodeSpmb::tahunAjaran(CarbonImmutable::parse('2028-12-10')));
+    }
+
+    public function test_rentang_pendaftaran_desember_sampai_april(): void
+    {
+        $des = CarbonImmutable::parse('2026-12-15');
+        $this->assertSame('2026-12-01', PeriodeSpmb::mulai($des)->toDateString());
+        $this->assertSame('2027-04-30', PeriodeSpmb::selesai($des)->toDateString());
     }
 
     /* ---------- Jadwal gelombang ---------- */
@@ -65,6 +63,7 @@ class PeriodeSpmbTest extends TestCase
     {
         $acuan = CarbonImmutable::parse('2026-12-15');
 
+        // Desember 2026 -> tahun sebelum tahun masuk (2027).
         $this->assertSame('2026-12-01', Gelombang::mulai('gelombang1', $acuan)->toDateString());
         $this->assertSame('2026-12-31', Gelombang::selesai('gelombang1', $acuan)->toDateString());
 
@@ -149,8 +148,8 @@ class PeriodeSpmbTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-12-15 10:00:00'));
 
         $html = $this->get('/spmb')->getContent();
-        $this->assertStringContainsString('SPMB 2026', $html);
-        $this->assertStringContainsString('2026/2027', $html);
+        $this->assertStringContainsString('SPMB 2027', $html);
+        $this->assertStringContainsString('2027/2028', $html);
     }
 
     public function test_form_daftar_mengunci_gelombang_yang_tidak_aktif(): void
