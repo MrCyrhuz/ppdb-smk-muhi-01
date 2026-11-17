@@ -59,7 +59,7 @@
 
         <div class="row-center row-wrap mt-8">
             <a href="{{ route('guru') }}" class="btn btn--outline-soft">Kenali guru kami</a>
-            <a href="{{ route('ppdb') }}" class="btn btn--teal">PPDB {{ \App\Support\Sekolah::TAHUN_AJARAN }}</a>
+            <a href="{{ route('spmb') }}" class="btn btn--teal">SPMB {{ \App\Support\Sekolah::TAHUN_AJARAN }}</a>
         </div>
     </div>
 </section>

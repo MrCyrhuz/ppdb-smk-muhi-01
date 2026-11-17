@@ -23,7 +23,7 @@ class Sekolah
             ['label' => 'Guru',     'route' => 'guru'],
             ['label' => 'Artikel',  'route' => 'artikel.index'],
             ['label' => 'Pengumuman', 'route' => 'sekolah.pengumuman'],
-            ['label' => 'PPDB',     'route' => 'ppdb'],
+            ['label' => 'SPMB',     'route' => 'spmb'],
             ['label' => 'BKK',      'route' => 'bkk'],
             ['label' => 'Informasi','route' => 'informasi'],
         ];

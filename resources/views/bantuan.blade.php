@@ -24,7 +24,7 @@
                     ['Apa saja berkas yang dibutuhkan?', 'Kartu keluarga, akta kelahiran, ijazah atau surat keterangan lulus, rapor semester terakhir, dan pasfoto terbaru.'],
                     ['Apakah asesmen wajib diikuti?', 'Ya. Tiga asesmen (Tes CBT, pengetahuan umum, minat & bakat) menjadi bagian dari proses seleksi.'],
                     ['Berapa kali bisa mengerjakan asesmen?', 'Setiap asesmen hanya dapat dikerjakan satu kali. Pastikan koneksi stabil sebelum memulai.'],
-                    ['Bagaimana memantau hasil?', 'Pantau hasil dari dashboard peserta. Hasil asesmen juga diteruskan otomatis ke panitia PPDB.'],
+                    ['Bagaimana memantau hasil?', 'Pantau hasil dari dashboard peserta. Hasil asesmen juga diteruskan otomatis ke panitia SPMB.'],
                 ] as [$q, $a])
                     <details class="faq">
                         <summary class="faq__q">{{ $q }}</summary>
@@ -40,7 +40,7 @@
                     @foreach ([
                         ['Telepon', '(021) 88346410'],
                         ['WhatsApp', '0812 3456 7890'],
-                        ['Email', 'ppdb@smkmuhammadiyah01bekasi.sch.id'],
+                        ['Email', 'spmb@smkmuhammadiyah01bekasi.sch.id'],
                         ['Alamat', 'Jl. Bhakti I No.2, Teluk Pucung, Bekasi Utara, Kota Bekasi 17144'],
                     ] as [$label, $value])
                         <div>

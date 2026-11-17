@@ -1,6 +1,6 @@
 #!/bin/sh
 # =============================================================================
-# Entrypoint kontainer PPDB — versi MINIMAL
+# Entrypoint kontainer SPMB — versi MINIMAL
 #
 # Sengaja dibuat sesingkat mungkin. Pelajaran dari percobaan sebelumnya:
 # setiap langkah tambahan di entrypoint adalah titik gagal tambahan, dan bila

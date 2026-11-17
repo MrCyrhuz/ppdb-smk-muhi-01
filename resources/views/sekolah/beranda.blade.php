@@ -20,8 +20,8 @@
                 <p class="hero-sekolah__tagline">{{ \App\Support\Sekolah::TAGLINE }}</p>
 
                 <div class="hero-sekolah__actions">
-                    <a href="{{ route('ppdb') }}" class="btn btn--teal">
-                        PPDB {{ \App\Support\Sekolah::TAHUN_AJARAN }} <span aria-hidden="true">&rarr;</span>
+                    <a href="{{ route('spmb') }}" class="btn btn--teal">
+                        SPMB {{ \App\Support\Sekolah::TAHUN_AJARAN }} <span aria-hidden="true">&rarr;</span>
                     </a>
                     <a href="{{ \App\Support\Sekolah::cbt() }}" target="_blank" rel="noopener" class="btn btn--outline-white">
                         CBT Online <span aria-hidden="true">&#8599;</span>
@@ -200,26 +200,26 @@
     </div>
 </section>
 
-{{-- ==================== PPDB ==================== --}}
+{{-- ==================== SPMB ==================== --}}
 <section class="section">
     <div class="container">
-        <div class="ppdb-strip">
-            <div class="ppdb-strip__lead">
-                <span class="ppdb-strip__label">Penerimaan peserta didik baru</span>
-                <h2 class="ppdb-strip__title">PPDB {{ \App\Support\Sekolah::TAHUN_AJARAN }}</h2>
-                <p class="ppdb-strip__desc">
+        <div class="spmb-strip">
+            <div class="spmb-strip__lead">
+                <span class="spmb-strip__label">Penerimaan peserta didik baru</span>
+                <h2 class="spmb-strip__title">SPMB {{ \App\Support\Sekolah::TAHUN_AJARAN }}</h2>
+                <p class="spmb-strip__desc">
                     Daftar online, ikuti tiga asesmen, dan pantau hasilnya di satu tempat.
                 </p>
-                <div class="ppdb-strip__actions">
-                    <a href="{{ route('ppdb') }}" class="btn btn--teal">Lihat PPDB <span aria-hidden="true">&rarr;</span></a>
+                <div class="spmb-strip__actions">
+                    <a href="{{ route('spmb') }}" class="btn btn--teal">Lihat SPMB <span aria-hidden="true">&rarr;</span></a>
                     <a href="{{ route('daftar') }}" class="btn btn--outline-soft">Daftar sekarang</a>
                 </div>
             </div>
 
-            <ul class="ppdb-strip__list">
+            <ul class="spmb-strip__list">
                 @foreach (['Pendaftaran online', 'Tes dari mana saja', 'Hasil terpusat', 'Verifikasi transparan'] as $f)
-                    <li class="ppdb-strip__item">
-                        <span class="ppdb-strip__tick" aria-hidden="true">
+                    <li class="spmb-strip__item">
+                        <span class="spmb-strip__tick" aria-hidden="true">
                             <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
                         </span>
                         <span>{{ $f }}</span>

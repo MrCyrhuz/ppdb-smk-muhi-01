@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#046a38">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Masuk — PPDB SMK Muhammadiyah 01 Kota Bekasi</title>
+    <title>Masuk — SPMB SMK Muhammadiyah 01 Kota Bekasi</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +20,7 @@
             <div class="auth-top__logo">
                 <img src="{{ asset('images/logo.png') }}" alt="Logo SMK Muhammadiyah 01 Kota Bekasi" width="398" height="490">
             </div>
-            <h1 class="auth-top__title">PPDB 2027/2028</h1>
+            <h1 class="auth-top__title">SPMB 2027/2028</h1>
             <p class="auth-top__sub">SMK Muhammadiyah 01<br>Kota Bekasi</p>
         </div>
 
@@ -69,7 +69,7 @@
             </p>
 
             <div class="login-hint mt-4">
-                <strong>Untuk peserta PPDB:</strong> gunakan email dan kata sandi
+                <strong>Untuk peserta SPMB:</strong> gunakan email dan kata sandi
                 yang kamu buat saat mengisi formulir pendaftaran.
             </div>
 

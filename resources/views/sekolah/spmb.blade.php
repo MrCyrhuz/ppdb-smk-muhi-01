@@ -1,32 +1,32 @@
 @extends('layouts.sekolah')
-@section('title', 'PPDB ' . \App\Support\Sekolah::TAHUN_AJARAN)
+@section('title', 'SPMB ' . \App\Support\Sekolah::TAHUN_AJARAN)
 @section('description', 'Penerimaan Peserta Didik Baru SMK Muhammadiyah 01 Kota Bekasi tahun ajaran ' . \App\Support\Sekolah::TAHUN_AJARAN . '.')
 
 @section('content')
 
-{{-- ==================== HERO PPDB ==================== --}}
-<section class="hero-ppdb">
+{{-- ==================== HERO SPMB ==================== --}}
+<section class="hero-spmb">
     <div class="container">
-        <span class="hero-ppdb__eyebrow">Penerimaan peserta didik baru</span>
+        <span class="hero-spmb__eyebrow">Penerimaan peserta didik baru</span>
 
-        <div class="hero-ppdb__badge">
-            <span class="hero-ppdb__dot" aria-hidden="true"></span>
-            PPDB {{ \App\Support\Sekolah::TAHUN_AJARAN }} &bull; DIBUKA
+        <div class="hero-spmb__badge">
+            <span class="hero-spmb__dot" aria-hidden="true"></span>
+            SPMB {{ \App\Support\Sekolah::TAHUN_AJARAN }} &bull; DIBUKA
         </div>
 
-        <h1 class="hero-ppdb__title">Masa depanmu,<br>dimulai di sini.</h1>
+        <h1 class="hero-spmb__title">Masa depanmu,<br>dimulai di sini.</h1>
 
-        <p class="hero-ppdb__desc">
+        <p class="hero-spmb__desc">
             Temukan potensi, pilih keahlian, dan ambil langkah pertama menuju karier
             impian bersama SMK Muhammadiyah 01 Kota Bekasi.
         </p>
 
-        <div class="hero-ppdb__actions">
+        <div class="hero-spmb__actions">
             <a href="{{ route('daftar') }}" class="btn btn--teal">Daftar sekarang <span aria-hidden="true">&rarr;</span></a>
             <a href="{{ route('alur') }}" class="btn btn--outline-soft">Lihat alur pendaftaran</a>
         </div>
 
-        <p class="hero-ppdb__features">
+        <p class="hero-spmb__features">
             Pendaftaran online <span>&bull;</span> Tes dari mana saja <span>&bull;</span> Hasil terpusat
         </p>
     </div>

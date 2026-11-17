@@ -16,7 +16,7 @@
             <h1 class="sukses__title">Pendaftaran berhasil dikirim</h1>
             <p class="sukses__desc">
                 Terima kasih, <strong>{{ $pendaftar->nama }}</strong>. Data kamu sudah kami terima
-                dan akan diverifikasi oleh panitia PPDB {{ $pendaftar->tahun_ajaran }}.
+                dan akan diverifikasi oleh panitia SPMB {{ $pendaftar->tahun_ajaran }}.
             </p>
 
             <div class="sukses__nomor">

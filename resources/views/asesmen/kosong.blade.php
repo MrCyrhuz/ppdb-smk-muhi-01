@@ -8,7 +8,7 @@
         <div class="card" style="text-align:center;padding:var(--s10);">
             <h1 class="card__title">{{ $a->nama }} belum siap</h1>
             <p class="card__desc mt-2">
-                Bank soal untuk asesmen ini belum tersedia. Hubungi panitia PPDB
+                Bank soal untuk asesmen ini belum tersedia. Hubungi panitia SPMB
                 agar asesmen dapat dibuka.
             </p>
             <a href="{{ route('dashboard') }}" class="btn btn--teal mt-6">Kembali ke dashboard</a>

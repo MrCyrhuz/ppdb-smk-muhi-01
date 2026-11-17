@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Halaman publik situs sekolah (bukan PPDB).
+ * Halaman publik situs sekolah (bukan SPMB).
  * Artikel dibaca dari database.
  */
 class SekolahController extends Controller
@@ -194,9 +194,9 @@ class SekolahController extends Controller
         ]);
     }
 
-    public function ppdb()
+    public function spmb()
     {
-        return view('sekolah.ppdb', [
+        return view('sekolah.spmb', [
             'posters' => HomeController::posters(),
         ]);
     }

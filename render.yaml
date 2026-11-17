@@ -1,5 +1,5 @@
 # =============================================================================
-# Blueprint Render — PPDB SMK Muhammadiyah 01 Kota Bekasi
+# Blueprint Render — SPMB SMK Muhammadiyah 01 Kota Bekasi
 #
 # Cara pakai:
 #   1. Push berkas ini ke GitHub (sudah dilakukan)
@@ -57,7 +57,7 @@ services:
       - key: APP_URL
         sync: false
       - key: ADMIN_NAME
-        value: Panitia PPDB
+        value: Panitia SPMB
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD

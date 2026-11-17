@@ -63,7 +63,7 @@
                 </p>
             @endif
 
-            <form method="POST" action="{{ route('admin.pendaftar.verifikasi', $p) }}" class="mt-4">
+            <form method="POST" action="{{ route('spmb.pendaftar.verifikasi', $p) }}" class="mt-4">
                 @csrf
                 <div class="field">
                     <label class="field__label" for="status">Ubah status</label>
@@ -84,9 +84,9 @@
             </form>
         </div>
 
-        <a href="{{ route('admin.pendaftar.index') }}" class="btn btn--ghost btn--block">&larr; Kembali ke daftar</a>
+        <a href="{{ route('spmb.pendaftar.index') }}" class="btn btn--ghost btn--block">&larr; Kembali ke daftar</a>
 
-        <form method="POST" action="{{ route('admin.pendaftar.destroy', $p) }}"
+        <form method="POST" action="{{ route('spmb.pendaftar.destroy', $p) }}"
               onsubmit="return confirm('Hapus data {{ $p->nama }}? Berkasnya juga ikut terhapus.')">
             @csrf @method('DELETE')
             <button type="submit" class="btn btn--danger-soft btn--block">Hapus pendaftar</button>

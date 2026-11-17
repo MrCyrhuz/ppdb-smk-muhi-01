@@ -22,7 +22,7 @@ class User extends Authenticatable
 
     public const ROLES = [
         self::ROLE_ADMIN   => 'Administrator',
-        self::ROLE_PANITIA => 'Panitia PPDB',
+        self::ROLE_PANITIA => 'Panitia SPMB',
         self::ROLE_PESERTA => 'Peserta',
     ];
 

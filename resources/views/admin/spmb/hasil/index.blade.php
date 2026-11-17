@@ -2,7 +2,7 @@
 
 @section('title', 'Pengumuman Hasil')
 @section('page_title', 'Pengumuman Hasil Seleksi')
-@section('page_subtitle', 'PPDB ' . $tahun)
+@section('page_subtitle', 'SPMB ' . $tahun)
 
 @section('content')
 
@@ -38,14 +38,14 @@
         </span>
     </div>
     <div class="adm-bar__right">
-        <form method="POST" action="{{ route('admin.hasil.umumkan-semua') }}"
+        <form method="POST" action="{{ route('spmb.hasil.umumkan-semua') }}"
               onsubmit="return confirm('Umumkan semua hasil yang sudah diputuskan? Peserta akan langsung bisa melihatnya.')">
             @csrf
             <button type="submit" class="btn btn--teal btn--sm">Umumkan semua</button>
         </form>
 
         @if ($ringkas['diumumkan'] > 0)
-            <form method="POST" action="{{ route('admin.hasil.tarik-semua') }}"
+            <form method="POST" action="{{ route('spmb.hasil.tarik-semua') }}"
                   onsubmit="return confirm('Tarik kembali semua pengumuman? Peserta tidak akan melihat hasilnya lagi.')">
                 @csrf
                 <button type="submit" class="btn btn--danger-ghost btn--sm">Tarik semua</button>
@@ -67,7 +67,7 @@
 
     <button type="submit" class="btn btn--outline-soft btn--sm">Terapkan</button>
     @if ($q !== '' || $status !== 'semua')
-        <a href="{{ route('admin.hasil.index') }}" class="btn btn--ghost btn--sm">Reset</a>
+        <a href="{{ route('spmb.hasil.index') }}" class="btn btn--ghost btn--sm">Reset</a>
     @endif
 </form>
 
@@ -124,7 +124,7 @@
                             @endif
                         </td>
                         <td>
-                            <a href="{{ route('admin.hasil.edit', $p) }}" class="btn btn--ghost btn--xs">
+                            <a href="{{ route('spmb.hasil.edit', $p) }}" class="btn btn--ghost btn--xs">
                                 {{ $h && $h->status !== 'pending' ? 'Ubah' : 'Putuskan' }}
                             </a>
                         </td>

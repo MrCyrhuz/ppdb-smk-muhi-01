@@ -100,11 +100,11 @@ class HalamanPublikTest extends TestCase
             ->assertDontSee('Unduhan resmi');
     }
 
-    public function test_halaman_ppdb_dan_bantuan_dapat_diakses(): void
+    public function test_halaman_spmb_dan_bantuan_dapat_diakses(): void
     {
-        $this->get('/ppdb')->assertOk();
-        $this->get('/ppdb/bantuan')->assertOk();
-        $this->get('/ppdb/alur-pendaftaran')->assertOk();
+        $this->get('/spmb')->assertOk();
+        $this->get('/spmb/bantuan')->assertOk();
+        $this->get('/spmb/alur-pendaftaran')->assertOk();
     }
 
     public function test_formulir_pendaftaran_dapat_dibuka(): void
@@ -113,5 +113,22 @@ class HalamanPublikTest extends TestCase
             ->assertOk()
             ->assertSee('name="nisn"', false)
             ->assertSee('name="password"', false);
+    }
+
+    /** Alamat lama /ppdb harus dialihkan permanen ke /spmb. */
+    public function test_alamat_lama_ppdb_dialihkan_ke_spmb(): void
+    {
+        $this->get('/ppdb')->assertRedirect('/spmb');
+
+        $this->get('/ppdb/bantuan')->assertRedirect('/spmb/bantuan');
+        $this->get('/ppdb/alur-pendaftaran')->assertRedirect('/spmb/alur-pendaftaran');
+    }
+
+    /** Tidak boleh ada sisa tulisan PPDB di halaman publik. */
+    public function test_halaman_spmb_tidak_memuat_tulisan_ppdb(): void
+    {
+        $this->get('/spmb')
+            ->assertOk()
+            ->assertDontSee('PPDB', false);
     }
 }

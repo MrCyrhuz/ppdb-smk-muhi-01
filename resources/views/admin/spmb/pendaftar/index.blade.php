@@ -2,7 +2,7 @@
 
 @section('title', 'Data Pendaftar')
 @section('page_title', 'Data Pendaftar')
-@section('page_subtitle', 'Peserta PPDB ' . \App\Support\Sekolah::TAHUN_AJARAN)
+@section('page_subtitle', 'Peserta SPMB ' . \App\Support\Sekolah::TAHUN_AJARAN)
 
 @section('content')
 
@@ -31,7 +31,7 @@
 </div>
 
 {{-- Filter --}}
-<form method="GET" action="{{ route('admin.pendaftar.index') }}" class="adm-bar">
+<form method="GET" action="{{ route('spmb.pendaftar.index') }}" class="adm-bar">
     <div class="adm-bar__filters">
         <input class="input" type="search" name="q" value="{{ $q }}"
                placeholder="Cari nama, NISN, nomor…" style="min-width:210px;">
@@ -59,7 +59,7 @@
 
         <button type="submit" class="btn btn--primary btn--sm">Filter</button>
         @if ($q !== '' || $status || $jurusan || $jalur)
-            <a href="{{ route('admin.pendaftar.index') }}" class="btn btn--ghost btn--sm">Reset</a>
+            <a href="{{ route('spmb.pendaftar.index') }}" class="btn btn--ghost btn--sm">Reset</a>
         @endif
     </div>
 </form>
@@ -81,7 +81,7 @@
             @endif
         </p>
         @if ($q !== '' || $status || $jurusan || $jalur)
-            <a href="{{ route('admin.pendaftar.index') }}" class="btn btn--primary mt-6">Hapus filter</a>
+            <a href="{{ route('spmb.pendaftar.index') }}" class="btn btn--primary mt-6">Hapus filter</a>
         @endif
     </div>
 @else
@@ -116,8 +116,8 @@
                         <td class="text-muted" style="white-space:nowrap;">{{ $p->created_at?->format('d/m/Y') }}</td>
                         <td style="text-align:right;">
                             <div class="adm-actions">
-                                <a href="{{ route('admin.pendaftar.show', $p) }}" class="adm-link">Detail</a>
-                                <form method="POST" action="{{ route('admin.pendaftar.destroy', $p) }}"
+                                <a href="{{ route('spmb.pendaftar.show', $p) }}" class="adm-link">Detail</a>
+                                <form method="POST" action="{{ route('spmb.pendaftar.destroy', $p) }}"
                                       onsubmit="return confirm('Hapus data pendaftar {{ $p->nama }}? Berkasnya juga ikut terhapus.')">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="adm-link adm-link--danger">Hapus</button>

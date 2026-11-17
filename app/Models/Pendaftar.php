@@ -105,7 +105,7 @@ class Pendaftar extends Model
         return $this->belongsTo(User::class);
     }
 
-    /** Hasil seleksi PPDB */
+    /** Hasil seleksi SPMB */
     public function hasilSeleksi(): HasOne
     {
         return $this->hasOne(HasilSeleksi::class);
@@ -131,14 +131,14 @@ class Pendaftar extends Model
     /* ---------------- Nomor pendaftaran ---------------- */
 
     /**
-     * Buat nomor unik berurutan, mis. PPDB-2027-0001
+     * Buat nomor unik berurutan, mis. SPMB-2027-0001
      */
     public static function nomorBaru(string $tahun = '2027/2028'): string
     {
         $tahunAwal = explode('/', $tahun)[0];
 
         $last = static::where('tahun_ajaran', $tahun)
-            ->where('nomor', 'like', "PPDB-{$tahunAwal}-%")
+            ->where('nomor', 'like', "SPMB-{$tahunAwal}-%")
             ->orderByDesc('id')
             ->value('nomor');
 
@@ -148,7 +148,7 @@ class Pendaftar extends Model
         }
 
         do {
-            $nomor = sprintf('PPDB-%s-%04d', $tahunAwal, $urut++);
+            $nomor = sprintf('SPMB-%s-%04d', $tahunAwal, $urut++);
         } while (static::where('nomor', $nomor)->exists());
 
         return $nomor;

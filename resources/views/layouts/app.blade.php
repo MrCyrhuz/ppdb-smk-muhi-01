@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#000000">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="@yield('description', 'PPDB SMK Muhammadiyah 01 Kota Bekasi — Tahun Ajaran 2027/2028.')">
-    <title>@yield('title', 'Beranda') — PPDB SMK Muhammadiyah 01 Kota Bekasi</title>
+    <meta name="description" content="@yield('description', 'SPMB SMK Muhammadiyah 01 Kota Bekasi — Tahun Ajaran 2027/2028.')">
+    <title>@yield('title', 'Beranda') — SPMB SMK Muhammadiyah 01 Kota Bekasi</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
     <header class="site-header">
         <div class="container site-header__inner">
 
-            <a href="{{ route('home') }}" class="brand" aria-label="Beranda PPDB">
+            <a href="{{ route('home') }}" class="brand" aria-label="Beranda SPMB">
                 <span class="brand__mark">
                     <img src="{{ asset('images/logo.png') }}"
                          alt="Logo SMK Muhammadiyah 01 Kota Bekasi"

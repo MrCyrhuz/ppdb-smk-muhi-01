@@ -17,7 +17,7 @@
     if ($sudahDiumumkan) {
         $langkah = ['judul' => 'Hasil seleksi sudah diumumkan', 'desc' => 'Buka halaman pengumuman untuk melihat hasilmu.', 'label' => 'Lihat pengumuman', 'url' => route('peserta.hasil'), 'tone' => $hasil->status_tone];
     } elseif (! $pendaftar) {
-        $langkah = ['judul' => 'Lengkapi formulir pendaftaran', 'desc' => 'Kamu belum mengirim formulir PPDB.', 'label' => 'Daftar sekarang', 'url' => route('daftar'), 'tone' => 'teal'];
+        $langkah = ['judul' => 'Lengkapi formulir pendaftaran', 'desc' => 'Kamu belum mengirim formulir SPMB.', 'label' => 'Daftar sekarang', 'url' => route('daftar'), 'tone' => 'teal'];
     } elseif ($status === 'ditolak') {
         $langkah = ['judul' => 'Berkas perlu diperbaiki', 'desc' => $pendaftar->catatan ?: 'Hubungi panitia untuk keterangan lebih lanjut.', 'label' => 'Lihat catatan', 'url' => '#status', 'tone' => 'danger'];
     } elseif (! $semuaSelesai) {
@@ -35,7 +35,7 @@
         <span class="page-head__label">Area Peserta</span>
         <h1 class="page-head__title">Halo, {{ $depan }}.</h1>
         <p class="page-head__desc">
-            Pantau tahapan pendaftaran PPDB {{ \App\Support\Sekolah::TAHUN_AJARAN }} di sini.
+            Pantau tahapan pendaftaran SPMB {{ \App\Support\Sekolah::TAHUN_AJARAN }} di sini.
         </p>
     </div>
 </section>
@@ -105,7 +105,7 @@
                     <div class="card">
                         <h2 class="card__title">Belum ada pendaftaran</h2>
                         <p class="card__desc mt-2">
-                            Akunmu belum terhubung ke formulir PPDB. Kirim formulir dulu
+                            Akunmu belum terhubung ke formulir SPMB. Kirim formulir dulu
                             agar bisa mengikuti asesmen dan seleksi.
                         </p>
                         <a href="{{ route('daftar') }}" class="btn btn--teal mt-4">Isi formulir pendaftaran</a>
@@ -299,7 +299,7 @@
                 <div class="card mt-4">
                     <h2 class="card__title" style="font-size:var(--fs-sm);">Butuh bantuan?</h2>
                     <p class="card__desc mt-2" style="font-size:12px;">
-                        Hubungi panitia PPDB bila ada kendala.
+                        Hubungi panitia SPMB bila ada kendala.
                     </p>
                     <a href="{{ route('bantuan') }}" class="btn btn--outline-soft btn--block btn--sm mt-3">
                         Halaman bantuan

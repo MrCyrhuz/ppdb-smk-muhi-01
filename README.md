@@ -1,9 +1,9 @@
-# PPDB SMK Muhammadiyah 01 Kota Bekasi
+# SPMB SMK Muhammadiyah 01 Kota Bekasi
 
 Sistem informasi penerimaan peserta didik baru berbasis web untuk
 **SMK Muhammadiyah 01 Kota Bekasi**, tahun ajaran **2027/2028**.
 
-Aplikasi ini menggabungkan situs profil sekolah dengan modul PPDB
+Aplikasi ini menggabungkan situs profil sekolah dengan modul SPMB
 terpadu: pendaftaran daring, verifikasi berkas, asesmen berbasis komputer,
 sampai pengumuman hasil seleksi.
 
@@ -11,7 +11,7 @@ sampai pengumuman hasil seleksi.
 
 ## Latar belakang
 
-Proses PPDB di sekolah masih dilakukan secara manual: formulir kertas,
+Proses SPMB di sekolah masih dilakukan secara manual: formulir kertas,
 berkas fisik yang menumpuk, dan pengumuman hasil ditempel di papan sekolah.
 Cara ini menyulitkan calon siswa yang berada di luar kota, menyulitkan
 panitia merekap data, dan membuat hasil seleksi lambat diketahui.
@@ -41,7 +41,7 @@ Sistem ini menawarkan:
   pekerjaan, pendidikan, dan rentang gaji
 - **Informasi** — pintasan ke pengumuman, BKK, dan bantuan
 
-### Modul PPDB
+### Modul SPMB
 
 - **Pendaftaran** — formulir 4 bagian dengan unggah berkas dan kata sandi
 - **Dashboard peserta** — status pendaftaran, progres asesmen, tahapan,

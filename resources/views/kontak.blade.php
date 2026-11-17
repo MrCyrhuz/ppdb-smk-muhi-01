@@ -9,7 +9,7 @@
         <div class="section__label">Hubungi Kami</div>
         <h1 class="section__title" style="color:#fff;">Butuh Bantuan?<br>Kontak Panitia</h1>
         <p class="section__desc" style="color:rgba(255,255,255,.6);">
-            Tim panitia PPDB siap membantu pertanyaan seputar pendaftaran,
+            Tim panitia SPMB siap membantu pertanyaan seputar pendaftaran,
             berkas, maupun biaya pendidikan.
         </p>
     </div>
@@ -27,7 +27,7 @@
                     @foreach ([
                         ['Telepon', '(021) 88346410', 'M11 2a9 9 0 1 0 0 18h.5v-2H11a7 7 0 1 1 0-14h6.5v14a2 2 0 1 1-4 0V11a1 1 0 1 1 2 0v3'],
                         ['WhatsApp', '0812 3456 7890', 'M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z'],
-                        ['Email', 'ppdb@smkmuhammadiyah01bekasi.sch.id', 'M3 6h18v12H3z M3 6l9 7 9-7'],
+                        ['Email', 'spmb@smkmuhammadiyah01bekasi.sch.id', 'M3 6h18v12H3z M3 6l9 7 9-7'],
                         ['Alamat', 'Jl. Bhakti I No.2, Teluk Pucung, Bekasi Utara, Kota Bekasi 17144', 'M12 22s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11Z M12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z'],
                         ['Jam Layanan', 'Senin–Jumat, 07.30–15.30 WIB', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z M12 7v5l3 2'],
                     ] as [$label, $value, $path])

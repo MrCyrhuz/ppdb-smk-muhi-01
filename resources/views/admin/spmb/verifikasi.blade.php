@@ -24,7 +24,7 @@
     </div>
 </div>
 
-<form method="GET" action="{{ route('admin.verifikasi') }}" class="adm-bar">
+<form method="GET" action="{{ route('spmb.verifikasi') }}" class="adm-bar">
     <div class="adm-bar__filters">
         <input class="input" type="search" name="q" value="{{ $q }}"
                placeholder="Cari nama atau NISN…" style="min-width:220px;">
@@ -36,7 +36,7 @@
         </select>
         <button type="submit" class="btn btn--primary btn--sm">Cari</button>
         @if ($q !== '' || $jalur)
-            <a href="{{ route('admin.verifikasi') }}" class="btn btn--ghost btn--sm">Reset</a>
+            <a href="{{ route('spmb.verifikasi') }}" class="btn btn--ghost btn--sm">Reset</a>
         @endif
     </div>
 </form>
@@ -45,7 +45,7 @@
     <div class="card" style="text-align:center;padding:var(--s10);">
         <h2 class="card__title">Tidak ada yang menunggu verifikasi</h2>
         <p class="card__desc mt-2">Semua pendaftar sudah ditinjau. Kerja bagus.</p>
-        <a href="{{ route('admin.pendaftar.index') }}" class="btn btn--ghost mt-6">Lihat semua pendaftar</a>
+        <a href="{{ route('spmb.pendaftar.index') }}" class="btn btn--ghost mt-6">Lihat semua pendaftar</a>
     </div>
 @else
     <p class="text-sm text-muted" style="margin-bottom:var(--s4);">
@@ -73,15 +73,15 @@
                 </div>
 
                 <div class="verif-item__actions">
-                    <a href="{{ route('admin.pendaftar.show', $p) }}" class="btn btn--ghost btn--sm">Periksa</a>
+                    <a href="{{ route('spmb.pendaftar.show', $p) }}" class="btn btn--ghost btn--sm">Periksa</a>
 
-                    <form method="POST" action="{{ route('admin.verifikasi.update', $p) }}">
+                    <form method="POST" action="{{ route('spmb.verifikasi.update', $p) }}">
                         @csrf
                         <input type="hidden" name="status" value="terverifikasi">
                         <button type="submit" class="btn btn--primary btn--sm">Terima</button>
                     </form>
 
-                    <form method="POST" action="{{ route('admin.verifikasi.update', $p) }}"
+                    <form method="POST" action="{{ route('spmb.verifikasi.update', $p) }}"
                           onsubmit="return confirm('Tolak berkas {{ $p->nama }}?')">
                         @csrf
                         <input type="hidden" name="status" value="ditolak">

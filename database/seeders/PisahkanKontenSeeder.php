@@ -17,14 +17,14 @@ class PisahkanKontenSeeder extends Seeder
     public function run(): void
     {
         // 1) Pindahkan artikel kategori BKK ke Pengumuman
-        Article::whereIn('category', ['BKK', 'PPDB'])
+        Article::whereIn('category', ['BKK', 'SPMB'])
             ->get()
             ->each(function (Article $a) {
                 Announcement::updateOrCreate(
                     ['slug' => Announcement::makeSlug($a->title)],
                     [
                         'title'        => $a->title,
-                        'category'     => $a->category === 'BKK' ? 'BKK' : 'PPDB',
+                        'category'     => $a->category === 'BKK' ? 'BKK' : 'SPMB',
                         'excerpt'      => $a->excerpt,
                         'body'         => $a->body,
                         'image'        => $a->image,

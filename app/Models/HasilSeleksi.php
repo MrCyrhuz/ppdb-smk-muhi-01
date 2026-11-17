@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Hasil seleksi PPDB untuk seorang pendaftar.
+ * Hasil seleksi SPMB untuk seorang pendaftar.
  * Selama diumumkan_at masih null, peserta hanya melihat "belum diumumkan".
  */
 class HasilSeleksi extends Model

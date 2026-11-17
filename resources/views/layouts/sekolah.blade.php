@@ -55,7 +55,7 @@
             @auth
                 <a href="{{ route('dashboard') }}" class="btn btn--primary btn--sm">Dashboard</a>
             @else
-                <a href="{{ route('ppdb') }}" class="btn btn--teal btn--sm">PPDB {{ \App\Support\Sekolah::TAHUN_AJARAN }}</a>
+                <a href="{{ route('spmb') }}" class="btn btn--teal btn--sm">SPMB {{ \App\Support\Sekolah::TAHUN_AJARAN }}</a>
             @endauth
         </div>
 
@@ -79,7 +79,7 @@
             @auth
                 <a href="{{ route('dashboard') }}" class="btn btn--primary btn--block mt-4">Dashboard</a>
             @else
-                <a href="{{ route('ppdb') }}" class="btn btn--teal btn--block mt-4">PPDB {{ \App\Support\Sekolah::TAHUN_AJARAN }}</a>
+                <a href="{{ route('spmb') }}" class="btn btn--teal btn--block mt-4">SPMB {{ \App\Support\Sekolah::TAHUN_AJARAN }}</a>
             @endauth
         </div>
     </nav>

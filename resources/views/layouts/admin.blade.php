@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Admin') — Admin PPDB</title>
+    <title>@yield('title', 'Admin') — Admin SPMB</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -125,6 +125,12 @@
 <div class="admin-wrap">
 
     {{-- Sidebar --}}
+@php
+    // Panel ditentukan dari awalan rute: 'spmb.*' = panel SPMB, sisanya = panel utama.
+    $panelSpmb = request()->routeIs('spmb.*');
+    $namaPanel = $panelSpmb ? 'Admin SPMB' : 'Admin Utama';
+    $subPanel  = $panelSpmb ? 'Penerimaan Murid Baru' : 'SMK Muhammadiyah 01';
+@endphp
     <aside class="admin-sidebar">
         <div class="admin-sidebar__brand" style="margin-bottom:var(--s6);">
             <div class="row" style="gap:var(--s3);">
@@ -132,45 +138,72 @@
                     <img src="{{ asset('images/logo.png') }}" alt="Logo SMK Muhammadiyah 01 Kota Bekasi" width="398" height="490">
                 </div>
                 <div style="min-width:0;">
-                    <div style="font-size:13px;font-weight:800;color:#fff;line-height:1.25;">Admin PPDB</div>
-                    <div style="font-size:10.5px;color:rgba(255,255,255,.45);line-height:1.3;">SMK Muhammadiyah 01</div>
+                    <div style="font-size:13px;font-weight:800;color:#fff;line-height:1.25;">{{ $namaPanel }}</div>
+                    <div style="font-size:10.5px;color:rgba(255,255,255,.45);line-height:1.3;">{{ $subPanel }}</div>
                 </div>
             </div>
         </div>
 
-        <nav aria-label="Menu admin">
-            <a href="{{ route('admin.dashboard') }}" class="alink {{ request()->routeIs('admin.dashboard') ? 'is-active' : '' }}">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-                Dashboard
-            </a>
-            <a href="{{ route('admin.pendaftar.index') }}" class="alink {{ request()->routeIs('admin.pendaftar*') ? 'is-active' : '' }}">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                Data Pendaftar
-            </a>
-            <a href="{{ route('admin.verifikasi') }}" class="alink {{ request()->routeIs('admin.verifikasi*') ? 'is-active' : '' }}">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-                Verifikasi
-            </a>
-            <a href="{{ route('admin.artikel.index') }}" class="alink {{ request()->routeIs('admin.artikel*') ? 'is-active' : '' }}">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V6a2 2 0 0 1 2-2h11.5L20 6.5V18a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 18Z"/><path d="M8 8h6M8 12h8M8 16h5"/></svg>
-                Artikel
-            </a>
-            <a href="{{ route('admin.pengumuman.index') }}" class="alink {{ request()->routeIs('admin.pengumuman*') ? 'is-active' : '' }}">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                Pengumuman
-            </a>
-            <a href="{{ route('admin.bkk.index') }}" class="alink {{ request()->routeIs('admin.bkk*') ? 'is-active' : '' }}">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/></svg>
-                Lowongan BKK
-            </a>
-            <a href="{{ route('admin.hasil.index') }}" class="alink {{ request()->routeIs('admin.hasil*') ? 'is-active' : '' }}">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-                Pengumuman Hasil
-            </a>
-            <a href="{{ route('admin.laporan') }}" class="alink {{ request()->routeIs('admin.laporan*') ? 'is-active' : '' }}">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                Laporan
-            </a>
+        <nav aria-label="Menu {{ $namaPanel }}">
+            @if ($panelSpmb)
+                {{-- ================= Panel SPMB ================= --}}
+                <a href="{{ route('spmb.dashboard') }}" class="alink {{ request()->routeIs('spmb.dashboard') ? 'is-active' : '' }}">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                    Dashboard SPMB
+                </a>
+                <a href="{{ route('spmb.pendaftar.index') }}" class="alink {{ request()->routeIs('spmb.pendaftar*') ? 'is-active' : '' }}">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    Data Pendaftar
+                </a>
+                <a href="{{ route('spmb.verifikasi') }}" class="alink {{ request()->routeIs('spmb.verifikasi*') ? 'is-active' : '' }}">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    Verifikasi
+                </a>
+                <a href="{{ route('spmb.hasil.index') }}" class="alink {{ request()->routeIs('spmb.hasil*') ? 'is-active' : '' }}">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                    Pengumuman Hasil
+                </a>
+                <a href="{{ route('spmb.laporan') }}" class="alink {{ request()->routeIs('spmb.laporan*') ? 'is-active' : '' }}">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    Laporan
+                </a>
+            @else
+                {{-- ================= Panel Utama ================= --}}
+                <a href="{{ route('admin.dashboard') }}" class="alink {{ request()->routeIs('admin.dashboard') ? 'is-active' : '' }}">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                    Dashboard
+                </a>
+                <a href="{{ route('admin.artikel.index') }}" class="alink {{ request()->routeIs('admin.artikel*') ? 'is-active' : '' }}">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V6a2 2 0 0 1 2-2h11.5L20 6.5V18a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 18Z"/><path d="M8 8h6M8 12h8M8 16h5"/></svg>
+                    Artikel
+                </a>
+                <a href="{{ route('admin.pengumuman.index') }}" class="alink {{ request()->routeIs('admin.pengumuman*') ? 'is-active' : '' }}">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                    Pengumuman
+                </a>
+                <a href="{{ route('admin.bkk.index') }}" class="alink {{ request()->routeIs('admin.bkk*') ? 'is-active' : '' }}">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/></svg>
+                    Lowongan BKK
+                </a>
+            @endif
+
+            {{-- Pintasan menuju panel lain --}}
+            <div style="margin:var(--s5) 0 var(--s3);padding-top:var(--s4);border-top:1px solid rgba(255,255,255,.12);">
+                <div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.35);padding:0 var(--s3);">
+                    Panel lain
+                </div>
+            </div>
+            @if ($panelSpmb)
+                <a href="{{ route('admin.dashboard') }}" class="alink">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+                    Admin Utama
+                </a>
+            @else
+                <a href="{{ route('spmb.dashboard') }}" class="alink">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="M3 12l9 5 9-5M3 17l9 5 9-5"/></svg>
+                    Admin SPMB
+                </a>
+            @endif
         </nav>
 
         <div class="admin-sidebar__logout" style="margin-top:auto;padding-top:var(--s8);">

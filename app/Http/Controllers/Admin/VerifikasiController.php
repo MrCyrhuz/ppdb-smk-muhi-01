@@ -26,7 +26,7 @@ class VerifikasiController extends Controller
 
         $base = Pendaftar::tahun(Sekolah::TAHUN_AJARAN);
 
-        return view('admin.verifikasi', [
+        return view('admin.spmb.verifikasi', [
             'pendaftars' => $pendaftars,
             'q'          => $q,
             'jalur'      => $jalur,

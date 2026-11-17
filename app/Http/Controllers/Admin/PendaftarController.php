@@ -31,7 +31,7 @@ class PendaftarController extends Controller
         // Statistik untuk kartu ringkas
         $base = Pendaftar::tahun(Sekolah::TAHUN_AJARAN);
 
-        return view('admin.pendaftar', [
+        return view('admin.spmb.pendaftar.index', [
             'pendaftars' => $pendaftars,
             'q'          => $q,
             'status'     => $status,
@@ -51,7 +51,7 @@ class PendaftarController extends Controller
 
     public function show(Pendaftar $pendaftar)
     {
-        return view('admin.pendaftar-show', [
+        return view('admin.spmb.pendaftar.show', [
             'p'      => $pendaftar,
             'berkas' => $pendaftar->berkasTerunggah(),
             'status' => Pendaftar::STATUS,

@@ -23,7 +23,7 @@ class Announcement extends Model
     ];
 
     /** Kategori pengumuman = pemberitahuan resmi, layanan, dan BKK/lowongan */
-    public const CATEGORIES = ['Umum', 'PPDB', 'BKK', 'Akademik', 'Layanan'];
+    public const CATEGORIES = ['Umum', 'SPMB', 'BKK', 'Akademik', 'Layanan'];
     public const TONES      = ['teal' => 'Teal', 'green' => 'Hijau', 'blue' => 'Biru'];
 
     /* ---------------- Scope ---------------- */

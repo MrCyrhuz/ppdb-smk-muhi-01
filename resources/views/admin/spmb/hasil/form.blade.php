@@ -6,7 +6,7 @@
 
 @section('content')
 
-<form method="POST" action="{{ route('admin.hasil.update', $p) }}">
+<form method="POST" action="{{ route('spmb.hasil.update', $p) }}">
     @csrf
     @method('PUT')
 
@@ -120,7 +120,7 @@
                     <div><dt>Berkas</dt><dd>{{ ucfirst($p->status) }}</dd></div>
                 </dl>
 
-                <a href="{{ route('admin.pendaftar.show', $p) }}"
+                <a href="{{ route('spmb.pendaftar.show', $p) }}"
                    class="btn btn--outline-soft btn--block btn--sm mt-4">Lihat data lengkap</a>
             </div>
 
@@ -150,7 +150,7 @@
 
             <div class="card mt-4">
                 <div class="form-actions">
-                    <a href="{{ route('admin.hasil.index') }}" class="btn btn--outline-soft">Batal</a>
+                    <a href="{{ route('spmb.hasil.index') }}" class="btn btn--outline-soft">Batal</a>
                     <button type="submit" class="btn btn--teal">Simpan</button>
                 </div>
             </div>

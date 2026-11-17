@@ -7,7 +7,7 @@
 <section class="page-head page-head--dark">
     <div class="container">
         <span class="page-head__label">Pengumuman</span>
-        <h1 class="page-head__title">Hasil seleksi PPDB</h1>
+        <h1 class="page-head__title">Hasil seleksi SPMB</h1>
         <p class="page-head__desc">
             {{ \App\Support\Sekolah::NAMA }} &middot; Tahun ajaran {{ \App\Support\Sekolah::TAHUN_AJARAN }}
         </p>
@@ -21,7 +21,7 @@
             <div class="card" style="text-align:center;padding:var(--s9);">
                 <h2 class="card__title">Belum ada pendaftaran</h2>
                 <p class="card__desc mt-2">
-                    Akunmu belum terhubung ke formulir PPDB, jadi belum ada hasil seleksi.
+                    Akunmu belum terhubung ke formulir SPMB, jadi belum ada hasil seleksi.
                 </p>
                 <a href="{{ route('daftar') }}" class="btn btn--teal mt-5">Isi formulir pendaftaran</a>
             </div>

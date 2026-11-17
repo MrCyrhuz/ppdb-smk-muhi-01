@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('pendaftars', function (Blueprint $table) {
             $table->id();
 
-            // Nomor pendaftaran, mis. PPDB-2027-0001
+            // Nomor pendaftaran, mis. SPMB-2027-0001
             $table->string('nomor', 30)->unique();
             $table->string('tahun_ajaran', 12)->default('2027/2028');
 

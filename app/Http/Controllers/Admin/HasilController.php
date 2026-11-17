@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Pengumuman hasil seleksi PPDB.
+ * Pengumuman hasil seleksi SPMB.
  * Panitia memutuskan status tiap pendaftar, lalu mengumumkannya.
  */
 class HasilController extends Controller
@@ -42,7 +42,7 @@ class HasilController extends Controller
             'tidak_lulus' => $semua->filter(fn ($p) => $p->hasilSeleksi?->sudah_diumumkan && $p->hasilSeleksi->status === 'tidak_lulus')->count(),
         ];
 
-        return view('admin.hasil.index', [
+        return view('admin.spmb.hasil.index', [
             'pendaftars' => $pendaftars,
             'ringkas'    => $ringkas,
             'q'          => $q,
@@ -76,7 +76,7 @@ class HasilController extends Controller
             }
         }
 
-        return view('admin.hasil.form', [
+        return view('admin.spmb.hasil.form', [
             'p'      => $pendaftar,
             'hasil'  => $hasil,
             'saran'  => $saran,
@@ -117,7 +117,7 @@ class HasilController extends Controller
         $hasil->pendaftar_id = $pendaftar->id;
         $hasil->save();
 
-        return redirect()->route('admin.hasil.index')
+        return redirect()->route('admin.spmb.hasil.index')
             ->with('success', 'Hasil seleksi ' . $pendaftar->nama . ' berhasil disimpan.');
     }
 

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Laporan')
-@section('page_title', 'Laporan PPDB')
+@section('page_title', 'Laporan SPMB')
 @section('page_subtitle', 'Rekap data pendaftaran ' . $tahun)
 
 @section('content')
@@ -11,7 +11,7 @@
         Total <strong>{{ number_format($total, 0, ',', '.') }}</strong> pendaftar
         pada tahun ajaran {{ $tahun }}.
     </p>
-    <a href="{{ route('admin.laporan.ekspor', ['tahun' => $tahun]) }}" class="btn btn--primary">
+    <a href="{{ route('spmb.laporan.ekspor', ['tahun' => $tahun]) }}" class="btn btn--primary">
         Ekspor CSV
     </a>
 </div>
@@ -126,7 +126,7 @@
                     <tr>
                         <td><code class="adm-nomor">{{ $p->nomor }}</code></td>
                         <td>
-                            <a href="{{ route('admin.pendaftar.show', $p) }}" class="adm-link">{{ $p->nama }}</a>
+                            <a href="{{ route('spmb.pendaftar.show', $p) }}" class="adm-link">{{ $p->nama }}</a>
                         </td>
                         <td><span class="adm-cat adm-cat--teal">{{ $p->jurusan_label }}</span></td>
                         <td class="text-muted" style="white-space:nowrap;">{{ $p->created_at?->format('d/m/Y') }}</td>

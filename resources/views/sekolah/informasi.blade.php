@@ -54,7 +54,7 @@
                     </svg>
                 </span>
                 <span>
-                    <strong>Bantuan PPDB</strong>
+                    <strong>Bantuan SPMB</strong>
                     <small>Pertanyaan seputar pendaftaran</small>
                 </span>
                 <span class="info-pintasan__go" aria-hidden="true">&rarr;</span>

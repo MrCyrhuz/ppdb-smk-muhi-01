@@ -62,7 +62,7 @@ class LaporanController extends Controller
             ->selectRaw('sekolah_asal, COUNT(*) as n')
             ->groupBy('sekolah_asal')->orderByDesc('n')->limit(8)->get();
 
-        return view('admin.laporan', [
+        return view('admin.spmb.laporan', [
             'tahun'    => $tahun,
             'total'    => $total,
             'jurusan'  => $jurusan,
@@ -82,7 +82,7 @@ class LaporanController extends Controller
 
         $rows = Pendaftar::tahun($tahun)->orderBy('id')->get();
 
-        $nama = 'pendaftar-ppdb-' . str_replace('/', '-', $tahun) . '.csv';
+        $nama = 'pendaftar-spmb-' . str_replace('/', '-', $tahun) . '.csv';
 
         $headers = [
             'Content-Type'        => 'text/csv; charset=UTF-8',

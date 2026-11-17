@@ -26,7 +26,7 @@
                     <div class="field">
                         <label class="field__label" for="no">Nomor Pendaftaran</label>
                         <input class="input" type="text" id="no" name="no"
-                               placeholder="cth: PPDB-2027-0001"
+                               placeholder="cth: SPMB-2027-0001"
                                value="{{ request('no') }}">
                         <div class="field__hint">Nomor dikirim ke email setelah pendaftaran dikirim.</div>
                     </div>
@@ -51,7 +51,7 @@
                 <div class="card__label" style="margin-bottom:var(--s3);">Pengumuman Terbaru</div>
 
                 @foreach ([
-                    ['Pembukaan PPDB Gelombang 1', 'Pendaftaran gelombang 1 resmi dibuka mulai 31 Oktober 2026 untuk seluruh kompetensi keahlian.', '31 Okt 2026', 'success'],
+                    ['Pembukaan SPMB Gelombang 1', 'Pendaftaran gelombang 1 resmi dibuka mulai 31 Oktober 2026 untuk seluruh kompetensi keahlian.', '31 Okt 2026', 'success'],
                     ['Diskon Biaya Gelombang 1', 'Peserta gelombang 1 mendapatkan potongan biaya pendidikan sebesar 10%.', '31 Okt 2026', 'info'],
                     ['Jadwal Tes CBT Gelombang 1', 'Tes berbasis komputer dilaksanakan di lab SMK. Jadwal per peserta akan diumumkan.', '1 Nov 2026', 'warning'],
                 ] as [$title, $body, $date, $tone])

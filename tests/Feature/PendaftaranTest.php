@@ -55,7 +55,7 @@ class PendaftaranTest extends TestCase
 
         $p = Pendaftar::first();
         $this->assertNotNull($p);
-        $this->assertStringStartsWith('PPDB-', $p->nomor);
+        $this->assertStringStartsWith('SPMB-', $p->nomor);
     }
 
     public function test_akun_peserta_dibuat_dengan_peran_peserta(): void

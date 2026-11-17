@@ -19,7 +19,7 @@
                 ['01', 'Buat akun', 'Isi identitas dan data sekolah asal.', 'Email aktif, NISN, dan nomor WhatsApp.'],
                 ['02', 'Lengkapi berkas', 'Unggah dokumen persyaratanmu.', 'Kartu keluarga, akta, ijazah/SKL, rapor, pasfoto.'],
                 ['03', 'Ikuti tiga asesmen', 'Kerjakan CBT, wawasan, dan minat bakat.', 'Tes CBT, pengetahuan umum, minat & bakat.'],
-                ['04', 'Pantau hasil', 'Lihat rangkuman dan informasi lanjutan.', 'Hasil otomatis dikirim ke panitia PPDB.'],
+                ['04', 'Pantau hasil', 'Lihat rangkuman dan informasi lanjutan.', 'Hasil otomatis dikirim ke panitia SPMB.'],
             ] as [$no, $title, $desc, $detail])
                 <article class="langkah-card">
                     <span class="langkah-card__no">{{ $no }}</span>

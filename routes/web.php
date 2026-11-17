@@ -32,20 +32,32 @@ Route::get('/informasi', [SekolahController::class, 'informasi'])->name('informa
 
 /*
 |--------------------------------------------------------------------------
-| PPDB (penerimaan peserta didik baru)
+| SPMB — Sistem Penerimaan Murid Baru (publik)
 |--------------------------------------------------------------------------
+|
+| Alamat lama /ppdb tetap dilayani lewat pengalihan permanen di bawah agar
+| tautan yang sudah tersebar (brosur, grup WhatsApp) tidak mati.
+|
 */
-Route::get('/ppdb', [SekolahController::class, 'ppdb'])->name('ppdb');
-Route::get('/ppdb/program-keahlian', [HomeController::class, 'program'])->name('program');
-Route::get('/ppdb/alur-pendaftaran', [HomeController::class, 'alur'])->name('alur');
-Route::get('/ppdb/bantuan', [HomeController::class, 'bantuan'])->name('bantuan');
-Route::get('/ppdb/pengumuman', [HomeController::class, 'pengumuman'])->name('pengumuman');
+Route::get('/spmb', [SekolahController::class, 'spmb'])->name('spmb');
+Route::get('/spmb/program-keahlian', [HomeController::class, 'program'])->name('program');
+Route::get('/spmb/alur-pendaftaran', [HomeController::class, 'alur'])->name('alur');
+Route::get('/spmb/bantuan', [HomeController::class, 'bantuan'])->name('bantuan');
+Route::get('/spmb/informasi-pendaftaran', [HomeController::class, 'pengumuman'])->name('pengumuman');
+
 Route::get('/pengumuman', [SekolahController::class, 'pengumuman'])->name('sekolah.pengumuman');
 Route::get('/pengumuman/{slug}', [SekolahController::class, 'pengumumanDetail'])->name('pengumuman.detail');
 
+// Pengalihan alamat lama PPDB -> SPMB (301, agar peringkat/tautan tidak hilang)
+Route::redirect('/ppdb', '/spmb', 301);
+Route::redirect('/ppdb/program-keahlian', '/spmb/program-keahlian', 301);
+Route::redirect('/ppdb/alur-pendaftaran', '/spmb/alur-pendaftaran', 301);
+Route::redirect('/ppdb/bantuan', '/spmb/bantuan', 301);
+Route::redirect('/ppdb/pengumuman', '/spmb/informasi-pendaftaran', 301);
+
 /*
 |--------------------------------------------------------------------------
-| Pendaftaran
+| Pendaftaran murid baru
 |--------------------------------------------------------------------------
 */
 Route::get('/daftar', [DaftarController::class, 'create'])->name('daftar');
@@ -80,24 +92,46 @@ Route::middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Admin / panitia
+| PANEL 1 — Admin Utama (pengelolaan sekolah)
 |--------------------------------------------------------------------------
+|
+| Mengurus isi situs sekolah: artikel/kegiatan, pengumuman, dan lowongan BKK.
+| Tidak menyentuh data pendaftaran murid baru.
+|
 */
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-    Route::resource('pendaftar', PendaftarController::class)->only(['index', 'show', 'destroy']);
-    Route::post('pendaftar/{pendaftar}/verifikasi', [PendaftarController::class, 'verifikasi'])
-        ->name('pendaftar.verifikasi');
+
     Route::resource('artikel', ArtikelController::class)->except(['show'])
         ->parameters(['artikel' => 'artikel']);
-    Route::get('verifikasi', [VerifikasiController::class, 'index'])->name('verifikasi');
-    Route::post('verifikasi/{pendaftar}', [VerifikasiController::class, 'update'])->name('verifikasi.update');
+
     Route::resource('pengumuman', PengumumanController::class)->except(['show'])
         ->parameters(['pengumuman' => 'pengumuman']);
+
     Route::resource('bkk', BkkController::class)->except(['show'])
         ->parameters(['bkk' => 'bkk']);
     Route::post('bkk/{bkk}/sematkan', [BkkController::class, 'pin'])->name('bkk.pin');
-    // Pengumuman hasil seleksi
+});
+
+/*
+|--------------------------------------------------------------------------
+| PANEL 2 — Admin SPMB (penerimaan murid baru)
+|--------------------------------------------------------------------------
+|
+| Mengurus pendaftaran: data pendaftar, verifikasi berkas, hasil seleksi,
+| dan laporan. Dipisahkan dari panel utama agar hak akses bisa dibedakan.
+|
+*/
+Route::middleware(['auth', 'admin'])->prefix('panel-spmb')->name('spmb.')->group(function () {
+    Route::get('/', [DashboardController::class, 'spmb'])->name('dashboard');
+
+    Route::resource('pendaftar', PendaftarController::class)->only(['index', 'show', 'destroy']);
+    Route::post('pendaftar/{pendaftar}/verifikasi', [PendaftarController::class, 'verifikasi'])
+        ->name('pendaftar.verifikasi');
+
+    Route::get('verifikasi', [VerifikasiController::class, 'index'])->name('verifikasi');
+    Route::post('verifikasi/{pendaftar}', [VerifikasiController::class, 'update'])->name('verifikasi.update');
+
     Route::get('hasil', [HasilController::class, 'index'])->name('hasil.index');
     Route::post('hasil/umumkan-semua', [HasilController::class, 'umumkanSemua'])->name('hasil.umumkan-semua');
     Route::post('hasil/tarik-semua', [HasilController::class, 'tarikSemua'])->name('hasil.tarik-semua');
@@ -106,4 +140,16 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::get('laporan', [LaporanController::class, 'index'])->name('laporan');
     Route::get('laporan/ekspor', [LaporanController::class, 'ekspor'])->name('laporan.ekspor');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Pengalihan alamat panel lama ( /admin/... ) agar tautan lama tetap hidup
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.lama.')->group(function () {
+    Route::redirect('pendaftar', '/panel-spmb/pendaftar');
+    Route::redirect('verifikasi', '/panel-spmb/verifikasi');
+    Route::redirect('hasil', '/panel-spmb/hasil');
+    Route::redirect('laporan', '/panel-spmb/laporan');
 });

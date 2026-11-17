@@ -39,7 +39,7 @@ class AdminSeeder extends Seeder
         $admin = User::updateOrCreate(
             ['email' => $email],
             [
-                'name'     => env('ADMIN_NAME', 'Panitia PPDB'),
+                'name'     => env('ADMIN_NAME', 'Panitia SPMB'),
                 'role'     => User::ROLE_ADMIN,
                 'password' => Hash::make($password),
             ]
