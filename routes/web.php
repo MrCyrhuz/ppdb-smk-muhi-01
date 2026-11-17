@@ -66,12 +66,23 @@ Route::get('/daftar/sukses/{nomor}', [DaftarController::class, 'sukses'])->name(
 
 /*
 |--------------------------------------------------------------------------
-| Auth
+| Auth — DUA PINTU TERPISAH
+|
+| /login        pintu utama  (admin_utama, peserta)
+| /spmb/login   pintu khusus (admin_spmb saja)
+|
+| Pintu SPMB menolak akun non-SPMB, dan pintu utama tetap menerima
+| keduanya supaya pengelolaan tidak terkunci bila peran salah isi.
 |--------------------------------------------------------------------------
 */
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+
+Route::get('/spmb/login', [AuthController::class, 'showLoginSpmb'])->name('spmb.login');
+Route::post('/spmb/login', [AuthController::class, 'loginSpmb'])->name('spmb.login.attempt');
+
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::post('/spmb/logout', [AuthController::class, 'logout'])->name('spmb.logout');
 
 /*
 |--------------------------------------------------------------------------
@@ -99,7 +110,7 @@ Route::middleware('auth')->group(function () {
 | Tidak menyentuh data pendaftaran murid baru.
 |
 */
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'admin.utama'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::resource('artikel', ArtikelController::class)->except(['show'])
@@ -122,7 +133,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 | dan laporan. Dipisahkan dari panel utama agar hak akses bisa dibedakan.
 |
 */
-Route::middleware(['auth', 'admin'])->prefix('panel-spmb')->name('spmb.')->group(function () {
+Route::middleware(['auth', 'admin.spmb'])->prefix('panel-spmb')->name('spmb.')->group(function () {
     Route::get('/', [DashboardController::class, 'spmb'])->name('dashboard');
 
     Route::resource('pendaftar', PendaftarController::class)->only(['index', 'show', 'destroy']);

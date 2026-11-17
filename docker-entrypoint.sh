@@ -350,22 +350,26 @@ siapkan_database() {
     fi
 
     # Akun admin: dibuat BILA BELUM ADA, bukan hanya saat database kosong.
-    # Sebelumnya seeder dilewati ketika ADMIN_PASSWORD kosong, dan tidak ada
-    # jalan memperbaikinya tanpa mengosongkan database. Sekarang cukup isi
-    # ADMIN_PASSWORD di dashboard lalu redeploy.
-    jumlah_admin=$(timeout 30 php artisan tinker --execute='echo \App\Models\User::where("role", "admin")->count();' 2>/dev/null | tr -dc '0-9')
-    jumlah_admin=${jumlah_admin:-0}
+    # Sejak peran dipisah, ada DUA akun yang diperiksa sendiri-sendiri:
+    #   admin_utama -> panel /admin
+    #   admin_spmb  -> panel /panel-spmb
+    # Jadi bila hanya satu yang kosong, hanya yang itu yang dibuat.
+    n_utama=$(timeout 30 php artisan tinker --execute='echo \App\Models\User::whereIn("role", ["admin_utama","admin"])->count();' 2>/dev/null | tr -dc '0-9')
+    n_utama=${n_utama:-0}
 
-    if [ "$jumlah_admin" = "0" ]; then
-        if [ -n "$ADMIN_PASSWORD" ]; then
-            log "Akun admin belum ada — membuat dari ADMIN_PASSWORD"
+    n_spmb=$(timeout 30 php artisan tinker --execute='echo \App\Models\User::whereIn("role", ["admin_spmb","panitia"])->count();' 2>/dev/null | tr -dc '0-9')
+    n_spmb=${n_spmb:-0}
+
+    if [ "$n_utama" = "0" ] || [ "$n_spmb" = "0" ]; then
+        if [ -n "$ADMIN_PASSWORD" ] || [ -n "$SPMB_PASSWORD" ]; then
+            log "Akun admin belum lengkap (utama=$n_utama, spmb=$n_spmb) — membuat"
             timeout 120 php artisan db:seed --class=AdminSeeder --force 2>&1 | sed 's/^/    /' || true
         else
-            log "PERINGATAN: akun admin belum ada dan ADMIN_PASSWORD kosong"
-            log "            Isi ADMIN_PASSWORD di dashboard, lalu redeploy."
+            log "PERINGATAN: ADMIN_PASSWORD dan SPMB_PASSWORD keduanya kosong"
+            log "            Isi minimal ADMIN_PASSWORD, lalu redeploy."
         fi
     else
-        log "Akun admin tersedia ($jumlah_admin) — dilewati"
+        log "Kedua akun admin tersedia (utama=$n_utama, spmb=$n_spmb) — dilewati"
     fi
 }
 

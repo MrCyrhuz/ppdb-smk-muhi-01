@@ -34,7 +34,7 @@ class HakAksesAdminTest extends TestCase
 
     public function test_admin_dapat_membuka_panel(): void
     {
-        $admin = $this->buatUser(User::ROLE_ADMIN);
+        $admin = $this->buatUser(User::ROLE_ADMIN_UTAMA);
 
         $this->actingAs($admin)->get('/admin')->assertOk();
     }
@@ -48,11 +48,22 @@ class HakAksesAdminTest extends TestCase
             ->assertRedirect(route('dashboard'));
     }
 
+    public function test_peserta_tidak_dapat_membuka_menu_spmb(): void
+    {
+        $peserta = $this->buatUser(User::ROLE_PESERTA);
+
+        foreach (['/panel-spmb', '/panel-spmb/pendaftar', '/panel-spmb/verifikasi', '/panel-spmb/hasil'] as $jalur) {
+            $this->actingAs($peserta)
+                ->get($jalur)
+                ->assertRedirect(route('dashboard'));
+        }
+    }
+
     public function test_peserta_tidak_dapat_membuka_menu_admin_lain(): void
     {
         $peserta = $this->buatUser(User::ROLE_PESERTA);
 
-        foreach (['/admin/artikel', '/admin/pengumuman', '/admin/pendaftar', '/admin/bkk', '/admin/hasil'] as $jalur) {
+        foreach (['/admin/artikel', '/admin/pengumuman', '/admin/bkk'] as $jalur) {
             $this->actingAs($peserta)
                 ->get($jalur)
                 ->assertRedirect(route('dashboard'));
@@ -73,7 +84,7 @@ class HakAksesAdminTest extends TestCase
 
     public function test_admin_dan_panitia_dapat_mengakses_panel(): void
     {
-        $this->assertTrue($this->buatUser(User::ROLE_ADMIN)->canAccessPanel());
-        $this->assertTrue($this->buatUser(User::ROLE_PANITIA)->canAccessPanel());
+        $this->assertTrue($this->buatUser(User::ROLE_ADMIN_UTAMA)->canAccessPanel());
+        $this->assertTrue($this->buatUser(User::ROLE_ADMIN_SPMB)->canAccessPanel());
     }
 }

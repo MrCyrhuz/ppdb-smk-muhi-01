@@ -11,9 +11,24 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Alias middleware pembatas panel admin
+        // Tamu yang membuka panel admin harus diarahkan ke pintu yang sesuai,
+        // bukan selalu ke /login. Karena middleware `auth` bawaan berjalan
+        // lebih dulu, arahkan lewat redirectGuestsTo.
+        $middleware->redirectGuestsTo(function ($request) {
+            if ($request->is('panel-spmb', 'panel-spmb/*')) {
+                return route('spmb.login');
+            }
+
+            return route('login');
+        });
+
+        // Alias middleware pembatas panel.
+        // admin.utama : hanya peran admin_utama  -> /admin
+        // admin.spmb  : hanya peran admin_spmb   -> /panel-spmb
         $middleware->alias([
-            'admin' => \App\Http\Middleware\EnsureIsAdmin::class,
+            'admin'       => \App\Http\Middleware\EnsureIsAdmin::class,
+            'admin.utama' => \App\Http\Middleware\EnsureAdminUtama::class,
+            'admin.spmb'  => \App\Http\Middleware\EnsureAdminSpmb::class,
         ]);
 
         // Percayai proxy platform (Railway/Render/Cloudflare).
