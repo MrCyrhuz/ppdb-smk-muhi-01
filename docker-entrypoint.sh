@@ -349,6 +349,19 @@ siapkan_database() {
         timeout 120 php artisan db:seed --class=AssessmentSeeder --force 2>&1 | sed 's/^/    /' || true
     fi
 
+    # Gelombang: isi awal bila periode berjalan belum punya gelombang.
+    # Idempoten (firstOrCreate) sehingga tanggal yang sudah diubah panitia
+    # lewat panel TIDAK akan tertimpa saat deploy berikutnya.
+    jumlah_gel=$(timeout 30 php artisan tinker --execute='echo \App\Models\Gelombang::count();' 2>/dev/null | tr -dc '0-9')
+    jumlah_gel=${jumlah_gel:-0}
+
+    if [ "$jumlah_gel" = "0" ]; then
+        log "Gelombang belum ada — memuat jadwal awal"
+        timeout 120 php artisan db:seed --class=GelombangSeeder --force 2>&1 | sed 's/^/    /' || true
+    else
+        log "Gelombang sudah ada ($jumlah_gel) — tidak diubah"
+    fi
+
     # Akun admin: dibuat BILA BELUM ADA, bukan hanya saat database kosong.
     # Sejak peran dipisah, ada DUA akun yang diperiksa sendiri-sendiri:
     #   admin_utama -> panel /admin
