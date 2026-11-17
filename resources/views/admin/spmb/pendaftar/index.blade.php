@@ -2,7 +2,7 @@
 
 @section('title', 'Data Pendaftar')
 @section('page_title', 'Data Pendaftar')
-@section('page_subtitle', 'Peserta SPMB ' . \App\Support\Sekolah::TAHUN_AJARAN)
+@section('page_subtitle', 'Peserta SPMB ' . \App\Support\Sekolah::tahunAjaran())
 
 @section('content')
 

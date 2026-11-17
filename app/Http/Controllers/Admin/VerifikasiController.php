@@ -16,7 +16,7 @@ class VerifikasiController extends Controller
         $jalur = $request->get('jalur');
 
         $pendaftars = Pendaftar::query()
-            ->tahun(Sekolah::TAHUN_AJARAN)
+            ->tahun(Sekolah::tahunAjaran())
             ->where('status', 'menunggu')
             ->cari($q)
             ->when($jalur, fn ($b) => $b->where('jalur', $jalur))
@@ -24,7 +24,7 @@ class VerifikasiController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $base = Pendaftar::tahun(Sekolah::TAHUN_AJARAN);
+        $base = Pendaftar::tahun(Sekolah::tahunAjaran());
 
         return view('admin.spmb.verifikasi', [
             'pendaftars' => $pendaftars,

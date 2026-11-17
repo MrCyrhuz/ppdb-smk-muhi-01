@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Beranda')
-@section('description', 'SPMB 2027/2028 SMK Muhammadiyah 01 Kota Bekasi — masa depanmu, dimulai di sini.')
+@section('description', 'SPMB ' . \App\Support\Sekolah::tahunAjaran() . ' SMK Muhammadiyah 01 Kota Bekasi — masa depanmu, dimulai di sini.')
 
 @section('content')
 
@@ -23,7 +23,7 @@
 
         <span class="landing-hero__badge">
             <span class="landing-hero__badge-dot" aria-hidden="true"></span>
-            SPMB 2027/2028 &bull; DIBUKA
+            SPMB {{ \App\Support\Sekolah::tahunAjaran() }} &bull; DIBUKA
         </span>
 
         <h1 class="landing-hero__title">Masa depanmu,<br>dimulai di sini.</h1>

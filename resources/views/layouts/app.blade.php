@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#000000">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="@yield('description', 'SPMB SMK Muhammadiyah 01 Kota Bekasi — Tahun Ajaran 2027/2028.')">
+    <meta name="description" content="@yield('description', 'SPMB SMK Muhammadiyah 01 Kota Bekasi — Tahun Ajaran ' . \App\Support\Sekolah::tahunAjaran() . '.')">
     <title>@yield('title', 'Beranda') — SPMB SMK Muhammadiyah 01 Kota Bekasi</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">

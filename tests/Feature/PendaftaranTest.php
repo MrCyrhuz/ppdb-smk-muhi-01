@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Pendaftar;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,6 +18,17 @@ use Tests\TestCase;
 class PendaftaranTest extends TestCase
 {
     use RefreshDatabase;
+
+    /**
+     * Pendaftaran hanya menerima gelombang yang sedang dibuka.
+     * Tes ini mengunci waktu ke Gelombang 1 (Desember 2026) agar hasilnya
+     * tidak bergantung pada tanggal saat tes dijalankan.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->travelTo(CarbonImmutable::parse('2026-12-15 10:00:00'));
+    }
 
     /**
      * Data formulir pendaftaran.

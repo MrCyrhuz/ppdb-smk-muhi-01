@@ -11,7 +11,7 @@ class LaporanController extends Controller
 {
     public function index(Request $request)
     {
-        $tahun = $request->get('tahun', Sekolah::TAHUN_AJARAN);
+        $tahun = $request->get('tahun', Sekolah::tahunAjaran());
         $base  = Pendaftar::tahun($tahun);
 
         $total = (clone $base)->count();
@@ -78,7 +78,7 @@ class LaporanController extends Controller
     /** Ekspor CSV — bisa dibuka di Excel */
     public function ekspor(Request $request)
     {
-        $tahun = $request->get('tahun', Sekolah::TAHUN_AJARAN);
+        $tahun = $request->get('tahun', Sekolah::tahunAjaran());
 
         $rows = Pendaftar::tahun($tahun)->orderBy('id')->get();
 

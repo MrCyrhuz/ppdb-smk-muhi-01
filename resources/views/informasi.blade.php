@@ -11,7 +11,7 @@
         <h1 class="section__title" style="color:#fff;">Informasi Pendaftaran</h1>
         <p class="section__desc" style="color:rgba(255,255,255,.6);">
             Ketentuan, jadwal, dan syarat lengkap SPMB SMK Muhammadiyah 01 Kota Bekasi
-            tahun ajaran 2027/2028.
+            tahun ajaran {{ \App\Support\Sekolah::tahunAjaran() }}.
         </p>
     </div>
 </section>

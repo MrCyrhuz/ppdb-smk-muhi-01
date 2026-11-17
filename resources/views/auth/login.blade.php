@@ -22,7 +22,7 @@
                 <img src="{{ asset('images/logo.png') }}" alt="Logo SMK Muhammadiyah 01 Kota Bekasi" width="398" height="490">
             </div>
             <h1 class="auth-top__title">
-                {{ $panelSpmb ? 'Panel SPMB' : 'SPMB 2027/2028' }}
+                {{ $panelSpmb ? 'Panel SPMB' : 'SPMB ' . \App\Support\Sekolah::tahunAjaran() }}
             </h1>
             <p class="auth-top__sub">
                 SMK Muhammadiyah 01<br>Kota Bekasi

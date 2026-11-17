@@ -21,7 +21,7 @@
 
                 <div class="hero-sekolah__actions">
                     <a href="{{ route('spmb') }}" class="btn btn--teal">
-                        SPMB {{ \App\Support\Sekolah::TAHUN_AJARAN }} <span aria-hidden="true">&rarr;</span>
+                        SPMB {{ \App\Support\Sekolah::tahunAjaran() }} <span aria-hidden="true">&rarr;</span>
                     </a>
                     <a href="{{ \App\Support\Sekolah::cbt() }}" target="_blank" rel="noopener" class="btn btn--outline-white">
                         CBT Online <span aria-hidden="true">&#8599;</span>
@@ -206,7 +206,7 @@
         <div class="spmb-strip">
             <div class="spmb-strip__lead">
                 <span class="spmb-strip__label">Penerimaan peserta didik baru</span>
-                <h2 class="spmb-strip__title">SPMB {{ \App\Support\Sekolah::TAHUN_AJARAN }}</h2>
+                <h2 class="spmb-strip__title">SPMB {{ \App\Support\Sekolah::tahunAjaran() }}</h2>
                 <p class="spmb-strip__desc">
                     Daftar online, ikuti tiga asesmen, dan pantau hasilnya di satu tempat.
                 </p>

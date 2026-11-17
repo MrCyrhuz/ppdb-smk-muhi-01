@@ -35,7 +35,7 @@
         <span class="page-head__label">Area Peserta</span>
         <h1 class="page-head__title">Halo, {{ $depan }}.</h1>
         <p class="page-head__desc">
-            Pantau tahapan pendaftaran SPMB {{ \App\Support\Sekolah::TAHUN_AJARAN }} di sini.
+            Pantau tahapan pendaftaran SPMB {{ \App\Support\Sekolah::tahunAjaran() }} di sini.
         </p>
     </div>
 </section>

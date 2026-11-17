@@ -22,7 +22,7 @@
 <section class="section section--white">
     <div class="container text-center">
         <h2 class="section__title">Ingin belajar bersama mereka?</h2>
-        <p class="section__desc section__head--center">Bergabunglah melalui SPMB {{ \App\Support\Sekolah::TAHUN_AJARAN }}.</p>
+        <p class="section__desc section__head--center">Bergabunglah melalui SPMB {{ \App\Support\Sekolah::tahunAjaran() }}.</p>
         <div class="row-center row-wrap mt-6">
             <a href="{{ route('spmb') }}" class="btn btn--teal">Lihat SPMB</a>
             <a href="{{ route('daftar') }}" class="btn btn--outline-soft">Daftar sekarang</a>

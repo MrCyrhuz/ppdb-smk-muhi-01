@@ -40,7 +40,7 @@ class DashboardController extends Controller
      */
     public function spmb()
     {
-        $tahun = Sekolah::TAHUN_AJARAN;
+        $tahun = Sekolah::tahunAjaran();
         $base  = Pendaftar::tahun($tahun);
 
         return view('admin.spmb-dashboard', [

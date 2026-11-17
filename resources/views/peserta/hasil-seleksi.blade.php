@@ -9,7 +9,7 @@
         <span class="page-head__label">Pengumuman</span>
         <h1 class="page-head__title">Hasil seleksi SPMB</h1>
         <p class="page-head__desc">
-            {{ \App\Support\Sekolah::NAMA }} &middot; Tahun ajaran {{ \App\Support\Sekolah::TAHUN_AJARAN }}
+            {{ \App\Support\Sekolah::NAMA }} &middot; Tahun ajaran {{ \App\Support\Sekolah::tahunAjaran() }}
         </p>
     </div>
 </section>

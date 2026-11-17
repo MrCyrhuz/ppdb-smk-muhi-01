@@ -18,7 +18,7 @@ class PendaftarController extends Controller
         $jurusan = $request->get('jurusan');
 
         $pendaftars = Pendaftar::query()
-            ->tahun(Sekolah::TAHUN_AJARAN)
+            ->tahun(Sekolah::tahunAjaran())
             ->cari($q)
             ->status($status)
             ->when($jalur, fn ($b) => $b->where('jalur', $jalur))
@@ -29,7 +29,7 @@ class PendaftarController extends Controller
             ->withQueryString();
 
         // Statistik untuk kartu ringkas
-        $base = Pendaftar::tahun(Sekolah::TAHUN_AJARAN);
+        $base = Pendaftar::tahun(Sekolah::tahunAjaran());
 
         return view('admin.spmb.pendaftar.index', [
             'pendaftars' => $pendaftars,

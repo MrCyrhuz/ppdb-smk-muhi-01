@@ -9,7 +9,7 @@
         <div class="section__label">Pendaftaran Online</div>
         <h1 class="section__title" style="color:#fff;">Formulir Pendaftaran</h1>
         <p class="section__desc" style="color:rgba(255,255,255,.6);">
-            Tahun ajaran 2027/2028 — SMK Muhammadiyah 01 Kota Bekasi.
+            Tahun ajaran {{ \App\Support\Sekolah::tahunAjaran() }} — SMK Muhammadiyah 01 Kota Bekasi.
             Kolom bertanda <span class="text-green font-bold">*</span> wajib diisi.
         </p>
     </div>
@@ -102,12 +102,44 @@
 
                     <div class="field">
                         <label class="field__label" for="jalur">Gelombang Pendaftaran <span class="req">*</span></label>
-                        <select class="select" id="jalur" name="jalur" required>
-                            <option value="">Pilih gelombang</option>
-                            <option value="gelombang1" @selected(old('jalur') === 'gelombang1')>Gelombang 1 — Diskon 10%</option>
-                            <option value="gelombang2" @selected(old('jalur') === 'gelombang2')>Gelombang 2 — Diskon 5%</option>
-                            <option value="gelombang3" @selected(old('jalur') === 'gelombang3')>Gelombang 3</option>
-                        </select>
+                        @php
+                            $semuaGelombang = \App\Support\Gelombang::ringkasan();
+                            $adaYangDibuka  = \App\Support\Gelombang::yangDibuka();
+                        @endphp
+
+                        @if ($adaYangDibuka)
+                            <select class="select" id="jalur" name="jalur" required>
+                                <option value="">Pilih gelombang</option>
+                                @foreach ($semuaGelombang as $g)
+                                    <option value="{{ $g['kode'] }}"
+                                            @selected(old('jalur') === $g['kode'])
+                                            @disabled($g['status'] !== 'dibuka')>
+                                        {{ $g['nama'] }} ({{ $g['rentang'] }}) — {{ $g['benefit'] }}
+                                        @if ($g['status'] === 'belum') — belum dibuka
+                                        @elseif ($g['status'] === 'ditutup') — ditutup
+                                        @endif
+                                    </option>
+                                @endforeach
+                            </select>
+                            <small style="color:#777;">
+                                Hanya gelombang yang sedang dibuka dapat dipilih.
+                                Gelombang yang belum atau sudah lewat tampil nonaktif.
+                            </small>
+                        @else
+                            {{-- Tidak ada gelombang yang dibuka: form dikunci. --}}
+                            <div class="alert alert--danger" style="margin-bottom:8px;">
+                                <strong>Pendaftaran sedang ditutup.</strong>
+                                Belum ada gelombang yang dibuka, atau seluruh gelombang
+                                untuk periode ini sudah berakhir.
+                            </div>
+                            <select class="select" id="jalur" name="jalur" disabled>
+                                <option value="">Tidak ada gelombang aktif</option>
+                            </select>
+                            <small style="color:#777;">
+                                Jadwal gelombang berikutnya dapat dilihat di halaman
+                                <a href="{{ route('spmb') }}">SPMB</a>.
+                            </small>
+                        @endif
                         @error('jalur') <div class="field__error">{{ $message }}</div> @enderror
                     </div>
                 </div>

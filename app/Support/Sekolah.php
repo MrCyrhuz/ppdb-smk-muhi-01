@@ -12,7 +12,28 @@ class Sekolah
     public const NAMA_PENDEK = 'SMK MUHI 01 Bekasi';
     public const TAGLINE   = 'Sekolah menjunjung tinggi nilai agamis dalam penerapan pembelajaran sesuai dengan visi misi Muhammadiyah.';
     public const TENTANG   = 'SMK Muhammadiyah 01 Bekasi adalah sekolah menengah kejuruan yang mengedepankan pendidikan agamis sebagai dasar pendidikan.';
-    public const TAHUN_AJARAN = '2027/2028';
+
+    /**
+     * Tahun ajaran SPMB — DIHITUNG dari kalender, bukan ditulis tetap.
+     *
+     * Desember 2026 sampai November 2027 menghasilkan "2027/2028";
+     * Desember 2027 mulai menghasilkan "2028/2029" secara otomatis.
+     * Lihat App\Support\PeriodeSpmb.
+     *
+     * Method ini menggantikan konstanta TAHUN_AJARAN yang lama. Semua view
+     * dan controller memanggil Sekolah::tahunAjaran() supaya tampilan
+     * "SPMB 2027" berpindah sendiri tiap Desember.
+     */
+    public static function tahunAjaran(): string
+    {
+        return PeriodeSpmb::tahunAjaran();
+    }
+
+    /** Label siap pakai: "SPMB 2027". */
+    public static function labelSpmb(): string
+    {
+        return PeriodeSpmb::label();
+    }
 
     /** Navigasi utama */
     public static function nav(): array

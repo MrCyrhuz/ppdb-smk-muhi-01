@@ -47,7 +47,7 @@ class HasilController extends Controller
             'ringkas'    => $ringkas,
             'q'          => $q,
             'status'     => $status,
-            'tahun'      => Sekolah::TAHUN_AJARAN,
+            'tahun'      => Sekolah::tahunAjaran(),
         ]);
     }
 

@@ -163,6 +163,10 @@
                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
                     Pengumuman Hasil
                 </a>
+                <a href="{{ route('spmb.gelombang') }}" class="alink {{ request()->routeIs('spmb.gelombang*') ? 'is-active' : '' }}">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+                    Jadwal Gelombang
+                </a>
                 <a href="{{ route('spmb.bank-soal.index') }}" class="alink {{ request()->routeIs('spmb.bank-soal*') ? 'is-active' : '' }}">
                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V6a2 2 0 0 1 2-2h9l5 5v10.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5Z"/><path d="M8 9h6M8 13h8M8 17h4"/></svg>
                     Bank Soal

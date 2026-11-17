@@ -137,6 +137,11 @@ Route::middleware(['auth', 'admin.utama'])->prefix('admin')->name('admin.')->gro
 Route::middleware(['auth', 'admin.spmb'])->prefix('panel-spmb')->name('spmb.')->group(function () {
     Route::get('/', [DashboardController::class, 'spmb'])->name('dashboard');
 
+    // Jadwal gelombang (dihitung otomatis dari kalender)
+    Route::get('/gelombang', function () {
+        return view('admin.spmb.gelombang');
+    })->name('gelombang');
+
     Route::resource('pendaftar', PendaftarController::class)->only(['index', 'show', 'destroy']);
     // Rincian jawaban per soal — hanya panitia SPMB yang boleh melihat
     Route::get('pendaftar/{pendaftar}/rincian', [PendaftarController::class, 'rincian'])
