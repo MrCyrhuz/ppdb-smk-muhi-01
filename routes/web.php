@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\PendaftarController;
 use App\Http\Controllers\Admin\VerifikasiController;
 use App\Http\Controllers\Admin\PengumumanController;
 use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Admin\BankSoalController;
 use App\Http\Controllers\Admin\ArtikelController;
 use App\Http\Controllers\Admin\BkkController;
 use App\Http\Controllers\Admin\HasilController;
@@ -151,6 +152,19 @@ Route::middleware(['auth', 'admin.spmb'])->prefix('panel-spmb')->name('spmb.')->
 
     Route::get('laporan', [LaporanController::class, 'index'])->name('laporan');
     Route::get('laporan/ekspor', [LaporanController::class, 'ekspor'])->name('laporan.ekspor');
+
+    // Bank soal — panitia mengelola soal CBT secara manual
+    Route::get('bank-soal', [BankSoalController::class, 'index'])->name('bank-soal.index');
+    Route::get('bank-soal/{asesmen}/atur', [BankSoalController::class, 'edit'])->name('bank-soal.edit');
+    Route::put('bank-soal/{asesmen}/atur', [BankSoalController::class, 'update'])->name('bank-soal.update');
+    Route::get('bank-soal/{asesmen}/soal', [BankSoalController::class, 'soal'])->name('bank-soal.soal');
+    Route::get('bank-soal/{asesmen}/soal/tambah', [BankSoalController::class, 'create'])->name('bank-soal.create');
+    Route::post('bank-soal/{asesmen}/soal', [BankSoalController::class, 'store'])->name('bank-soal.store');
+    Route::get('bank-soal/{asesmen}/soal/{soal}/edit', [BankSoalController::class, 'editSoal'])->name('bank-soal.edit-soal');
+    Route::put('bank-soal/{asesmen}/soal/{soal}', [BankSoalController::class, 'updateSoal'])->name('bank-soal.update-soal');
+    Route::post('bank-soal/{asesmen}/soal/{soal}/aktif', [BankSoalController::class, 'toggle'])->name('bank-soal.toggle');
+    Route::get('bank-soal/{asesmen}/soal/{soal}/dipakai', [BankSoalController::class, 'dipakai'])->name('bank-soal.dipakai');
+    Route::delete('bank-soal/{asesmen}/soal/{soal}', [BankSoalController::class, 'destroy'])->name('bank-soal.destroy');
 });
 
 /*

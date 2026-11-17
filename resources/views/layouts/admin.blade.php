@@ -163,6 +163,10 @@
                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
                     Pengumuman Hasil
                 </a>
+                <a href="{{ route('spmb.bank-soal.index') }}" class="alink {{ request()->routeIs('spmb.bank-soal*') ? 'is-active' : '' }}">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V6a2 2 0 0 1 2-2h9l5 5v10.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5Z"/><path d="M8 9h6M8 13h8M8 17h4"/></svg>
+                    Bank Soal
+                </a>
                 <a href="{{ route('spmb.laporan') }}" class="alink {{ request()->routeIs('spmb.laporan*') ? 'is-active' : '' }}">
                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                     Laporan
@@ -229,6 +233,9 @@
 
         @if (session('success'))
             <div class="alert alert--success">{{ session('success') }}</div>
+        @endif
+        @if (session('sukses'))
+            <div class="alert alert--success">{{ session('sukses') }}</div>
         @endif
         @if (session('error'))
             <div class="alert alert--danger">{{ session('error') }}</div>

@@ -55,8 +55,9 @@ class Attempt extends Model
             return;
         }
 
-        // 1. pilih soal
-        $semua = $a->questions()->pluck('id')->all();
+        // 1. pilih soal — HANYA yang aktif, agar soal yang dinonaktifkan
+        //    panitia tidak ikut terundi ke peserta baru.
+        $semua = $a->soalAktif()->pluck('id')->all();
 
         if (empty($semua)) {
             return;

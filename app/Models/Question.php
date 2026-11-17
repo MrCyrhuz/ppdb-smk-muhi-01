@@ -7,9 +7,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Question extends Model
 {
-    protected $fillable = ['assessment_id', 'no', 'teks', 'opsi', 'jawaban', 'dimensi'];
+    protected $fillable = ['assessment_id', 'no', 'teks', 'opsi', 'jawaban', 'dimensi', 'aktif'];
 
-    protected $casts = ['opsi' => 'array'];
+    protected $casts = ['opsi' => 'array', 'aktif' => 'boolean'];
 
     public function assessment(): BelongsTo
     {

@@ -24,6 +24,17 @@ class Assessment extends Model
         return $this->hasMany(Question::class)->orderBy('no');
     }
 
+    /**
+     * Soal yang boleh diundi untuk peserta: hanya yang aktif.
+     *
+     * Dipakai saat membuat percobaan baru, sehingga soal yang dinonaktifkan
+     * panitia tidak akan muncul lagi — tanpa menghapus riwayat jawaban lama.
+     */
+    public function soalAktif(): HasMany
+    {
+        return $this->hasMany(Question::class)->where('aktif', true)->orderBy('no');
+    }
+
     public function attempts(): HasMany
     {
         return $this->hasMany(Attempt::class);
@@ -44,10 +55,25 @@ class Assessment extends Model
         return $this->jenis === 'skala';
     }
 
-    /** Jumlah soal yang ditampilkan ke peserta */
+    /** Sebutan jenis asesmen untuk tampilan panel. */
+    public function labelJenis(): string
+    {
+        return match ($this->jenis) {
+            'skala'  => 'Minat Bakat',
+            'umum'   => 'Pengetahuan Umum',
+            'cbt'    => 'CBT',
+            default  => ucfirst((string) $this->jenis),
+        };
+    }
+
+    /**
+     * Jumlah soal yang ditampilkan ke peserta.
+     * Hanya menghitung soal AKTIF: soal yang dinonaktifkan panitia tidak
+     * boleh ikut menentukan kuota undian.
+     */
     public function getJumlahSoalAttribute(): int
     {
-        $tersedia = $this->questions()->count();
+        $tersedia = $this->soalAktif()->count();
 
         return $this->jumlah_tampil > 0
             ? min($this->jumlah_tampil, $tersedia)
