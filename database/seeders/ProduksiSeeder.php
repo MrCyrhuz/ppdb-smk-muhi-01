@@ -21,6 +21,7 @@ class ProduksiSeeder extends Seeder
     {
         $this->call([
             AdminSeeder::class,
+            GelombangSeeder::class,
             AssessmentSeeder::class,
         ]);
 

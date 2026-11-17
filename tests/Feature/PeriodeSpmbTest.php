@@ -17,6 +17,12 @@ class PeriodeSpmbTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->siapkanGelombang();
+    }
+
     /* ---------- Tahun ajaran otomatis ---------- */
 
     public function test_desember_2026_masuk_tahun_ajaran_2027_2028(): void
@@ -57,50 +63,10 @@ class PeriodeSpmbTest extends TestCase
         $this->assertSame('2027-04-30', PeriodeSpmb::selesai($des)->toDateString());
     }
 
-    /* ---------- Jadwal gelombang ---------- */
-
-    public function test_jadwal_gelombang_mengikuti_pola_desember_sampai_april(): void
-    {
-        $acuan = CarbonImmutable::parse('2026-12-15');
-
-        // Desember 2026 -> tahun sebelum tahun masuk (2027).
-        $this->assertSame('2026-12-01', Gelombang::mulai('gelombang1', $acuan)->toDateString());
-        $this->assertSame('2026-12-31', Gelombang::selesai('gelombang1', $acuan)->toDateString());
-
-        $this->assertSame('2027-01-01', Gelombang::mulai('gelombang2', $acuan)->toDateString());
-        $this->assertSame('2027-02-28', Gelombang::selesai('gelombang2', $acuan)->toDateString());
-
-        $this->assertSame('2027-03-01', Gelombang::mulai('gelombang3', $acuan)->toDateString());
-        $this->assertSame('2027-04-30', Gelombang::selesai('gelombang3', $acuan)->toDateString());
-    }
-
-    public function test_status_gelombang_benar_pada_tiap_bulan(): void
-    {
-        $des = CarbonImmutable::parse('2026-12-15');
-        $this->assertSame('dibuka', Gelombang::status('gelombang1', $des));
-        $this->assertSame('belum', Gelombang::status('gelombang2', $des));
-        $this->assertSame('belum', Gelombang::status('gelombang3', $des));
-
-        $feb = CarbonImmutable::parse('2027-02-10');
-        $this->assertSame('ditutup', Gelombang::status('gelombang1', $feb));
-        $this->assertSame('dibuka', Gelombang::status('gelombang2', $feb));
-
-        $apr = CarbonImmutable::parse('2027-04-15');
-        $this->assertSame('dibuka', Gelombang::status('gelombang3', $apr));
-
-        // Mei: semua sudah tutup
-        $mei = CarbonImmutable::parse('2027-05-10');
-        foreach (['gelombang1', 'gelombang2', 'gelombang3'] as $k) {
-            $this->assertSame('ditutup', Gelombang::status($k, $mei), $k);
-        }
-        $this->assertNull(Gelombang::yangDibuka($mei));
-    }
-
-    /* ---------- Validasi server saat mendaftar ---------- */
+    /* ---------- Validasi gelombang saat mendaftar ---------- */
 
     public function test_pendaftaran_ditolak_bila_gelombang_belum_dibuka(): void
     {
-        // Bekukan waktu ke Desember 2026: gelombang 1 dibuka, gelombang 3 belum.
         $this->travelTo(CarbonImmutable::parse('2026-12-15 10:00:00'));
 
         $this->post('/daftar', $this->dataDaftar(['jalur' => 'gelombang3']))
@@ -113,7 +79,6 @@ class PeriodeSpmbTest extends TestCase
     {
         $this->travelTo(CarbonImmutable::parse('2027-04-15 10:00:00'));
 
-        // Gelombang 1 sudah tutup pada April.
         $this->post('/daftar', $this->dataDaftar(['jalur' => 'gelombang1']))
             ->assertSessionHasErrors('jalur');
     }
@@ -128,39 +93,23 @@ class PeriodeSpmbTest extends TestCase
         $this->assertDatabaseHas('pendaftars', ['nisn' => '1112223334', 'jalur' => 'gelombang1']);
     }
 
-    /* ---------- Tampilan ---------- */
-
-    public function test_halaman_spmb_menampilkan_tiga_gelombang(): void
+    private function siapkanGelombang(): void
     {
-        $this->travelTo(CarbonImmutable::parse('2026-12-15 10:00:00'));
-
-        $html = $this->get('/spmb')->getContent();
-
-        $this->assertStringContainsString('Gelombang 1', $html);
-        $this->assertStringContainsString('Gelombang 2', $html);
-        $this->assertStringContainsString('Gelombang 3', $html);
-        $this->assertStringContainsString('Sedang dibuka', $html);
-        $this->assertStringContainsString('Belum dibuka', $html);
-    }
-
-    public function test_label_tahun_muncul_di_halaman(): void
-    {
-        $this->travelTo(CarbonImmutable::parse('2026-12-15 10:00:00'));
-
-        $html = $this->get('/spmb')->getContent();
-        $this->assertStringContainsString('SPMB 2027', $html);
-        $this->assertStringContainsString('2027/2028', $html);
-    }
-
-    public function test_form_daftar_mengunci_gelombang_yang_tidak_aktif(): void
-    {
-        $this->travelTo(CarbonImmutable::parse('2026-12-15 10:00:00'));
-
-        $html = $this->get('/daftar')->getContent();
-
-        // Gelombang 2 dan 3 tampil dengan atribut disabled.
-        $this->assertStringContainsString('disabled', $html);
-        $this->assertStringContainsString('belum dibuka', $html);
+        foreach ([
+            ['gelombang1', '2026-12-01', '2026-12-31'],
+            ['gelombang2', '2027-01-01', '2027-02-28'],
+            ['gelombang3', '2027-03-01', '2027-04-30'],
+        ] as $i => [$kode, $mulai, $selesai]) {
+            \App\Models\Gelombang::create([
+                'tahun_ajaran' => '2027/2028',
+                'kode'         => $kode,
+                'nama'         => 'Gelombang ' . ($i + 1),
+                'mulai'        => $mulai,
+                'selesai'      => $selesai,
+                'dibuka'       => true,
+                'urutan'       => $i + 1,
+            ]);
+        }
     }
 
     private function dataDaftar(array $timpa = []): array

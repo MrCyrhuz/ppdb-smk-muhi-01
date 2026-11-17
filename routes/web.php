@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\VerifikasiController;
 use App\Http\Controllers\Admin\PengumumanController;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\BankSoalController;
+use App\Http\Controllers\Admin\GelombangController;
 use App\Http\Controllers\Admin\ArtikelController;
 use App\Http\Controllers\Admin\BkkController;
 use App\Http\Controllers\Admin\HasilController;
@@ -137,10 +138,15 @@ Route::middleware(['auth', 'admin.utama'])->prefix('admin')->name('admin.')->gro
 Route::middleware(['auth', 'admin.spmb'])->prefix('panel-spmb')->name('spmb.')->group(function () {
     Route::get('/', [DashboardController::class, 'spmb'])->name('dashboard');
 
-    // Jadwal gelombang (dihitung otomatis dari kalender)
-    Route::get('/gelombang', function () {
-        return view('admin.spmb.gelombang');
-    })->name('gelombang');
+    // Jadwal gelombang — diatur panitia, tanggal diisi manual tiap tahun
+    Route::get('/gelombang', [GelombangController::class, 'index'])->name('gelombang');
+    Route::get('/gelombang/tambah', [GelombangController::class, 'create'])->name('gelombang.create');
+    Route::post('/gelombang', [GelombangController::class, 'store'])->name('gelombang.store');
+    Route::post('/gelombang/salin', [GelombangController::class, 'salin'])->name('gelombang.salin');
+    Route::get('/gelombang/{gelombang}/edit', [GelombangController::class, 'edit'])->name('gelombang.edit');
+    Route::put('/gelombang/{gelombang}', [GelombangController::class, 'update'])->name('gelombang.update');
+    Route::post('/gelombang/{gelombang}/aktif', [GelombangController::class, 'toggle'])->name('gelombang.toggle');
+    Route::delete('/gelombang/{gelombang}', [GelombangController::class, 'destroy'])->name('gelombang.destroy');
 
     Route::resource('pendaftar', PendaftarController::class)->only(['index', 'show', 'destroy']);
     // Rincian jawaban per soal — hanya panitia SPMB yang boleh melihat

@@ -103,20 +103,20 @@
                     <div class="field">
                         <label class="field__label" for="jalur">Gelombang Pendaftaran <span class="req">*</span></label>
                         @php
-                            $semuaGelombang = \App\Support\Gelombang::ringkasan();
-                            $adaYangDibuka  = \App\Support\Gelombang::yangDibuka();
+                            $semuaGelombang = \App\Models\Gelombang::periodeIni();
+                            $adaYangDibuka  = \App\Models\Gelombang::yangDibuka()->isNotEmpty();
                         @endphp
 
                         @if ($adaYangDibuka)
                             <select class="select" id="jalur" name="jalur" required>
                                 <option value="">Pilih gelombang</option>
                                 @foreach ($semuaGelombang as $g)
-                                    <option value="{{ $g['kode'] }}"
-                                            @selected(old('jalur') === $g['kode'])
-                                            @disabled($g['status'] !== 'dibuka')>
-                                        {{ $g['nama'] }} ({{ $g['rentang'] }}) — {{ $g['benefit'] }}
-                                        @if ($g['status'] === 'belum') — belum dibuka
-                                        @elseif ($g['status'] === 'ditutup') — ditutup
+                                    <option value="{{ $g->kode }}"
+                                            @selected(old('jalur') === $g->kode)
+                                            @disabled($g->status() !== 'dibuka')>
+                                        {{ $g->nama }} ({{ $g->rentang }})@if ($g->benefit) — {{ $g->benefit }}@endif
+                                        @if ($g->status() === 'belum') — belum dibuka
+                                        @elseif ($g->status() === 'ditutup') — ditutup
                                         @endif
                                     </option>
                                 @endforeach

@@ -28,6 +28,17 @@ class PendaftaranTest extends TestCase
     {
         parent::setUp();
         $this->travelTo(CarbonImmutable::parse('2026-12-15 10:00:00'));
+
+        // Pendaftaran mensyaratkan gelombang yang sedang dibuka.
+        \App\Models\Gelombang::create([
+            'tahun_ajaran' => '2027/2028',
+            'kode'         => 'gelombang1',
+            'nama'         => 'Gelombang 1',
+            'mulai'        => '2026-12-01',
+            'selesai'      => '2026-12-31',
+            'dibuka'       => true,
+            'urutan'       => 1,
+        ]);
     }
 
     /**

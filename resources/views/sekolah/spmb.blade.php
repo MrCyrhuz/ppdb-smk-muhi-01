@@ -66,8 +66,8 @@
 
 {{-- ===== JADWAL 3 GELOMBANG ===== --}}
 @php
-    $daftarGelombang = \App\Support\Gelombang::ringkasan();
-    $gelombangAktif  = \App\Support\Gelombang::yangDibuka();
+    $daftarGelombang = \App\Models\Gelombang::periodeIni();
+    $gelombangAktif  = \App\Models\Gelombang::yangDibuka()->isNotEmpty();
 @endphp
 
 <section class="section" id="gelombang">
@@ -85,7 +85,7 @@
         <div class="grid-3" style="gap:16px;margin-top:24px;">
             @foreach ($daftarGelombang as $g)
                 @php
-                    $warna = match ($g['status']) {
+                    $warna = match ($g->status()) {
                         'dibuka'  => ['bg' => '#e8f7ef', 'border' => '#046a38', 'teks' => '#046a38', 'label' => 'Sedang dibuka'],
                         'belum'   => ['bg' => '#f4f6f5', 'border' => '#d5dcd9', 'teks' => '#6b7280', 'label' => 'Belum dibuka'],
                         default   => ['bg' => '#fdf2f2', 'border' => '#f0d0d0', 'teks' => '#b91c1c', 'label' => 'Ditutup'],
@@ -95,24 +95,24 @@
                 <article class="card" style="border:2px solid {{ $warna['border'] }};background:{{ $warna['bg'] }};">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
                         <span class="badge" style="background:{{ $warna['teks'] }};color:#fff;">
-                            {{ $g['nama'] }}
+                            {{ $g->nama }}
                         </span>
                         <span style="font-size:.78rem;font-weight:600;color:{{ $warna['teks'] }};">
                             {{ $warna['label'] }}
                         </span>
                     </div>
 
-                    <p style="margin:0 0 4px;font-weight:600;color:#023d21;">{{ $g['sub'] }}</p>
-                    <p style="margin:0 0 10px;font-size:.9rem;color:#4b5563;">{{ $g['rentang'] }}</p>
+                    <p style="margin:0 0 4px;font-weight:600;color:#023d21;">{{ $g->sub }}</p>
+                    <p style="margin:0 0 10px;font-size:.9rem;color:#4b5563;">{{ $g->rentang }}</p>
 
                     <div style="padding-top:10px;border-top:1px dashed {{ $warna['border'] }};">
                         <small style="color:#6b7280;">Keuntungan</small>
                         <p style="margin:2px 0 0;font-weight:600;color:{{ $warna['teks'] }};">
-                            {{ $g['benefit'] }}
+                            {{ $g->benefit }}
                         </p>
                     </div>
 
-                    @if ($g['status'] === 'dibuka')
+                    @if ($g->status() === 'dibuka')
                         <a href="{{ route('daftar') }}" class="btn btn--primary btn--block" style="margin-top:14px;">
                             Daftar Sekarang
                         </a>

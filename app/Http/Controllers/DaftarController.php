@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Pendaftar;
 use App\Models\User;
-use App\Support\Gelombang;
 use App\Support\Sekolah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,14 +28,15 @@ class DaftarController extends Controller
             'telepon'       => ['required', 'string', 'max:20'],
             'jenis_kelamin' => ['required', 'in:L,P'],
             'jurusan'       => ['required', 'in:tjkt,manajemen'],
-            // Gelombang diperiksa lebih ketat: harus gelombang yang benar-benar
-            // sedang dibuka. Form sudah menonaktifkan pilihan lain, tetapi
-            // validasi ini yang menghentikan pengiriman POST langsung.
+            // Gelombang diperiksa lebih ketat: kode harus ada pada periode
+            // berjalan DAN sedang dibuka. Form sudah menonaktifkan pilihan lain,
+            // tetapi validasi ini yang menghentikan pengiriman POST langsung.
             'jalur'         => [
                 'required',
-                Rule::in(array_keys(Gelombang::DAFTAR)),
+                Rule::exists('gelombangs', 'kode')
+                    ->where('tahun_ajaran', \App\Support\PeriodeSpmb::tahunAjaran()),
                 function ($atribut, $nilai, $gagal) {
-                    if (! Gelombang::dibuka((string) $nilai)) {
+                    if (! \App\Models\Gelombang::kodeSedangDibuka((string) $nilai)) {
                         $gagal('Gelombang yang dipilih sedang tidak dibuka. '
                             . 'Silakan pilih gelombang yang masih aktif.');
                     }
