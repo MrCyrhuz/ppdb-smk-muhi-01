@@ -135,7 +135,10 @@ class AsesmenController extends Controller
 
         $data = $request->validate([
             'question_id' => ['required', 'integer'],
-            'jawaban'     => ['required', 'string', 'max:8'],
+            // Batas disamakan dengan lebar kolom answers.jawaban (VARCHAR 500).
+            // Sebelumnya max:8, sehingga pilihan jawaban yang lebih panjang
+            // dari 8 karakter selalu ditolak.
+            'jawaban'     => ['required', 'string', 'max:500'],
         ]);
 
         // soal harus termasuk yang diundi untuk percobaan ini
@@ -304,13 +307,18 @@ class AsesmenController extends Controller
             }
         }
 
+        // Rincian benar/salah TIDAK lagi disiapkan untuk peserta.
+        //
+        // Hasil per soal (benar/salah) dan kunci jawaban hanya boleh dilihat
+        // panitia SPMB lewat panel /panel-spmb. Peserta hanya melihat bahwa
+        // jawabannya sudah tersimpan, tanpa skor maupun kunci.
         return view('asesmen.hasil', [
             'daftar'  => $daftar,
             'selesai' => $selesai,
             'profil'  => $profil,
             'potensi' => $potensi,
-            'rincian' => $rincian,
-            'detail'  => $detail,
+            'rincian' => null,
+            'detail'  => [],
         ]);
     }
 }

@@ -232,6 +232,63 @@ class BankSoalTest extends TestCase
         $this->assertSame($terkunci, $attempt->soal_ids);
     }
 
+    public function test_jawaban_panjang_disimpan_utuh(): void
+    {
+        // Regresi: kolom jawaban dulu VARCHAR(8) sehingga kunci berupa
+        // kalimat panjang menggagalkan penyimpanan.
+        $a = $this->asesmen();
+
+        $teksPanjang = 'Karena cahaya merambat lurus dan tidak dibiaskan';
+
+        $this->actingAs($this->adminSpmb())
+            ->post("/panel-spmb/bank-soal/{$a->id}/soal", [
+                'no'      => 10,
+                'teks'    => 'Mengapa bayangan terbentuk?',
+                'opsi'    => ['Karena gravitasi', $teksPanjang],
+                'jawaban' => $teksPanjang,
+                'aktif'   => 1,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $q = $a->questions()->where('no', 10)->first();
+        $this->assertNotNull($q);
+        $this->assertSame($teksPanjang, $q->jawaban);
+    }
+
+    public function test_kunci_dapat_diisi_huruf_pilihan(): void
+    {
+        // Panitia menulis "B" padahal opsinya berupa teks — dipetakan otomatis.
+        $a = $this->asesmen();
+
+        $this->actingAs($this->adminSpmb())
+            ->post("/panel-spmb/bank-soal/{$a->id}/soal", [
+                'no'      => 11,
+                'teks'    => 'Ibu kota Indonesia?',
+                'opsi'    => ['Bandung', 'Jakarta', 'Surabaya'],
+                'jawaban' => 'B',
+                'aktif'   => 1,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $q = $a->questions()->where('no', 11)->first();
+        $this->assertSame('Jakarta', $q->jawaban);
+    }
+
+    public function test_kunci_yang_tidak_cocok_ditolak(): void
+    {
+        $a = $this->asesmen();
+
+        $this->actingAs($this->adminSpmb())
+            ->post("/panel-spmb/bank-soal/{$a->id}/soal", [
+                'no'      => 12,
+                'teks'    => 'Soal dengan kunci ngawur',
+                'opsi'    => ['Satu', 'Dua'],
+                'jawaban' => 'Tidak ada di pilihan',
+                'aktif'   => 1,
+            ])
+            ->assertSessionHasErrors('jawaban');
+    }
+
     /* ---------------- Pengaturan asesmen ---------------- */
 
     public function test_panitia_dapat_mengubah_pengaturan_asesmen(): void

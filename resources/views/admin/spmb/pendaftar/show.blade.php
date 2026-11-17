@@ -84,6 +84,9 @@
             </form>
         </div>
 
+        <a href="{{ route('spmb.pendaftar.rincian', $p) }}" class="btn btn--primary btn--block" style="margin-bottom:8px;">
+            Lihat Rincian Jawaban (Benar/Salah)
+        </a>
         <a href="{{ route('spmb.pendaftar.index') }}" class="btn btn--ghost btn--block">&larr; Kembali ke daftar</a>
 
         <form method="POST" action="{{ route('spmb.pendaftar.destroy', $p) }}"

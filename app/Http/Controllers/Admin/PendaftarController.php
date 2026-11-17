@@ -49,6 +49,81 @@ class PendaftarController extends Controller
         ]);
     }
 
+    /**
+     * Rincian jawaban per soal — HANYA untuk panitia SPMB.
+     *
+     * Peserta tidak lagi dapat melihat benar/salah maupun kunci jawaban;
+     * halaman ini yang menjadi satu-satunya jalan melihat rincian tersebut.
+     */
+    public function rincian(Pendaftar $pendaftar)
+    {
+        $user = $pendaftar->user;
+
+        $percobaan = $user
+            ? \App\Models\Attempt::query()
+                ->where('user_id', $user->id)
+                ->with('assessment')
+                ->orderBy('assessment_id')
+                ->get()
+            : collect();
+
+        $rincian = [];
+
+        foreach ($percobaan as $att) {
+            $ids = $att->soal_ids ?: [];
+            if (! $ids) {
+                continue;
+            }
+
+            // Pertahankan urutan soal sesuai yang diundi untuk peserta ini.
+            $soal = \App\Models\Question::query()
+                ->whereIn('id', $ids)
+                ->get()
+                ->keyBy('id');
+
+            $jawab = \Illuminate\Support\Facades\DB::table('answers')
+                ->where('attempt_id', $att->id)
+                ->pluck('jawaban', 'question_id');
+
+            $butir = [];
+            foreach ($ids as $i => $qid) {
+                $q = $soal->get($qid);
+                if (! $q) {
+                    continue;
+                }
+
+                $dijawab = $jawab[$qid] ?? null;
+
+                $butir[] = [
+                    'urut'    => $i + 1,
+                    'no'      => $q->no,
+                    'teks'    => $q->teks,
+                    'opsi'    => $q->opsi ?? [],
+                    'dijawab' => $dijawab,
+                    'kunci'   => $q->jawaban,
+                    'benar'   => $dijawab !== null && $q->jawaban !== null
+                        ? $dijawab === $q->jawaban
+                        : null,
+                ];
+            }
+
+            $rincian[] = [
+                'attempt'  => $att,
+                'asesmen'  => $att->assessment,
+                'butir'    => $butir,
+                'benar'    => $att->benar,
+                'skor'     => $att->skor,
+                'total'    => $att->total_soal,
+                'status'   => $att->status,
+            ];
+        }
+
+        return view('admin.spmb.pendaftar.rincian', [
+            'p'       => $pendaftar,
+            'rincian' => $rincian,
+        ]);
+    }
+
     public function show(Pendaftar $pendaftar)
     {
         return view('admin.spmb.pendaftar.show', [

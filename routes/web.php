@@ -138,6 +138,9 @@ Route::middleware(['auth', 'admin.spmb'])->prefix('panel-spmb')->name('spmb.')->
     Route::get('/', [DashboardController::class, 'spmb'])->name('dashboard');
 
     Route::resource('pendaftar', PendaftarController::class)->only(['index', 'show', 'destroy']);
+    // Rincian jawaban per soal — hanya panitia SPMB yang boleh melihat
+    Route::get('pendaftar/{pendaftar}/rincian', [PendaftarController::class, 'rincian'])
+        ->name('pendaftar.rincian');
     Route::post('pendaftar/{pendaftar}/verifikasi', [PendaftarController::class, 'verifikasi'])
         ->name('pendaftar.verifikasi');
 

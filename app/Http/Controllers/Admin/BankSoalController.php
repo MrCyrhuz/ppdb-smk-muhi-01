@@ -202,13 +202,15 @@ class BankSoalController extends Controller
         if ($asesmen->jenis === 'skala') {
             // Minat bakat: tidak ada jawaban benar, cukup dimensi.
             $aturan['opsi']    = ['required', 'array', 'min:2'];
-            $aturan['opsi.*']  = ['required', 'string', 'max:255'];
-            $aturan['jawaban'] = ['nullable', 'string', 'max:2000'];
+            $aturan['opsi.*']  = ['required', 'string', 'max:500'];
+            $aturan['jawaban'] = ['nullable', 'string', 'max:500'];
             $aturan['dimensi'] = ['required', 'string', 'max:10'];
         } else {
             $aturan['opsi']    = ['required', 'array', 'min:2', 'max:6'];
             $aturan['opsi.*']  = ['required', 'string', 'max:500'];
-            $aturan['jawaban'] = ['required', 'string', 'max:10'];
+            // Kunci berupa TEKS pilihan, bukan sekadar kode huruf — batas
+            // disamakan dengan lebar kolom questions.jawaban (VARCHAR 500).
+            $aturan['jawaban'] = ['required', 'string', 'max:500'];
             $aturan['dimensi'] = ['nullable', 'string', 'max:10'];
         }
 
@@ -223,12 +225,41 @@ class BankSoalController extends Controller
 
         // Buang opsi kosong, lalu rapikan kunci agar menunjuk opsi yang ada.
         $data['opsi'] = array_values(array_filter(
-            array_map('trim', $data['opsi']),
-            fn ($o) => $o !== ''
+            array_map(static fn ($o) => trim((string) $o), $data['opsi']),
+            static fn ($o) => $o !== ''
         ));
 
-        if (! in_array($data['jawaban'] ?? null, $data['opsi'], true)) {
-            $data['jawaban'] = null;
+        $jawaban = is_scalar($data['jawaban'] ?? null) ? trim((string) $data['jawaban']) : '';
+        $data['jawaban'] = null;
+
+        if ($jawaban !== '') {
+            // 1. Cocok persis dengan salah satu opsi.
+            if (in_array($jawaban, $data['opsi'], true)) {
+                $data['jawaban'] = $jawaban;
+            } else {
+                // 2. Panitia menulis HURUF pilihan (A/B/C...) atau NOMOR (1/2/3...).
+                //    Petakan ke teks opsinya supaya kunci tetap sah.
+                $kode = strtoupper($jawaban);
+
+                if (strlen($kode) === 1 && ctype_alpha($kode)) {
+                    $idx = ord($kode) - 65;
+                } elseif (ctype_digit($kode)) {
+                    $idx = (int) $kode - 1;
+                } else {
+                    $idx = -1;
+                }
+
+                if ($idx >= 0 && isset($data['opsi'][$idx])) {
+                    $data['jawaban'] = $data['opsi'][$idx];
+                }
+            }
+        }
+
+        // Untuk asesmen non-skala, kunci wajib ada dan harus sah.
+        if ($asesmen->jenis !== 'skala' && blank($data['jawaban'])) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'jawaban' => 'Kunci jawaban harus salah satu dari pilihan yang diisi.',
+            ]);
         }
 
         $data['aktif'] = $request->boolean('aktif');

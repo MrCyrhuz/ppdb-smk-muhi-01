@@ -69,16 +69,19 @@
                             dari {{ $att->total_soal }} pernyataan.
                         </p>
                     @else
-                        <div class="skor-card__value">{{ $att->skor }}<span>/100</span></div>
-                        <div class="skor-card__bar">
-                            <span style="width:{{ $att->skor }}%"></span>
+                        {{-- Skor TIDAK ditampilkan ke peserta. Hanya status penyelesaian. --}}
+                        <div style="margin:var(--s3) 0;">
+                            <span class="badge badge--success">Sudah dikerjakan</span>
                         </div>
                         <p class="skor-card__desc">
-                            <strong>{{ $att->benar }}</strong> benar dari
-                            <strong>{{ $att->total_soal }}</strong> soal
+                            {{ $att->answers()->whereNotNull('jawaban')->count() }}
+                            dari <strong>{{ $att->total_soal }}</strong> soal sudah kamu jawab.
                             @if ($att->status === 'habis')
-                                &middot; <span class="text-muted">waktu habis</span>
+                                <br><span class="text-muted">Waktu habis.</span>
                             @endif
+                        </p>
+                        <p class="skor-card__desc" style="font-size:.85em;color:#6b7280;">
+                            Penilaian dilakukan panitia SPMB.
                         </p>
                     @endif
                 </div>
@@ -127,61 +130,9 @@
             </div>
         @endif
 
-        {{-- Rincian benar/salah --}}
-        @if (! empty($detail))
-            <div class="card mt-5">
-                <h2 class="card__title">Rincian jawaban — {{ $rincian['a']->nama }}</h2>
-                <p class="card__desc" style="margin-top:4px;">
-                    Menampilkan {{ count($detail) }} soal yang kamu kerjakan.
-                </p>
-                <div class="table-wrap" style="box-shadow:none;border:0;margin-top:var(--s3);">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th style="width:52px;">No</th>
-                                <th>Soal</th>
-                                <th>Jawabanmu</th>
-                                <th>Kunci</th>
-                                <th>Hasil</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($detail as $d)
-                                @php
-                                    $jawabTeks = '—';
-                                    foreach ($d['soal']->opsiList() as $o) {
-                                        if (($o[0] ?? '') === $d['jawab']) {
-                                            $jawabTeks = $o[1] ?? $d['jawab'];
-                                        }
-                                    }
-                                    $kunciTeks = '—';
-                                    foreach ($d['soal']->opsiList() as $o) {
-                                        if (($o[0] ?? '') === $d['soal']->jawaban) {
-                                            $kunciTeks = $o[1] ?? $d['soal']->jawaban;
-                                        }
-                                    }
-                                @endphp
-                                <tr>
-                                    <td class="text-muted">{{ $d['pos'] }}</td>
-                                    <td style="max-width:280px;">{{ $d['soal']->teks }}</td>
-                                    <td>{{ $jawabTeks }}</td>
-                                    <td class="text-muted">{{ $kunciTeks }}</td>
-                                    <td>
-                                        @if ($d['benar'])
-                                            <span class="badge badge--success">Benar</span>
-                                        @elseif ($d['jawab'])
-                                            <span class="badge badge--danger">Salah</span>
-                                        @else
-                                            <span class="badge badge--info">Kosong</span>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        @endif
+        {{-- Rincian jawaban per soal SENGAJA tidak ditampilkan ke peserta.
+             Hasil benar/salah dan kunci jawaban hanya dapat dilihat panitia
+             SPMB melalui panel /panel-spmb. --}}
 
         @endif
 

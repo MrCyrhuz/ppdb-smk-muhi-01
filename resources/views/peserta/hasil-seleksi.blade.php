@@ -122,18 +122,9 @@
                             <dd><strong>{{ $hasil->jurusan_diterima }}</strong></dd>
                         </div>
                     @endif
-                    @if ($hasil->skor_akhir !== null)
-                        <div>
-                            <dt>Nilai akhir</dt>
-                            <dd><strong>{{ $hasil->skor_akhir }}</strong></dd>
-                        </div>
-                    @endif
-                    @if ($hasil->peringkat)
-                        <div>
-                            <dt>Peringkat</dt>
-                            <dd>{{ $hasil->peringkat }}</dd>
-                        </div>
-                    @endif
+                    {{-- Nilai akhir dan peringkat SENGAJA tidak ditampilkan.
+                         Peserta hanya melihat keputusan lulus / tidak lulus.
+                         Rincian penilaian hanya untuk panitia SPMB. --}}
                     <div>
                         <dt>Jalur</dt>
                         <dd>{{ $pendaftar->jalur_label }}</dd>
