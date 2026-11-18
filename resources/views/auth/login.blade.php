@@ -12,7 +12,6 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
-@php $panelSpmb = ($panel ?? 'umum') === 'spmb'; @endphp
 <div class="auth-page">
     <div class="auth-shell">
 
@@ -22,7 +21,7 @@
                 <img src="{{ asset('images/logo.png') }}" alt="Logo SMK Muhammadiyah 01 Kota Bekasi" width="398" height="490">
             </div>
             <h1 class="auth-top__title">
-                {{ $panelSpmb ? 'Panel SPMB' : 'SPMB ' . \App\Support\Sekolah::tahunAjaran() }}
+                SPMB {{ \App\Support\Sekolah::tahunAjaran() }}
             </h1>
             <p class="auth-top__sub">
                 SMK Muhammadiyah 01<br>Kota Bekasi
@@ -32,23 +31,13 @@
         {{-- Sisi kanan / bawah --}}
         <div class="auth-body">
 
-            @if ($panelSpmb)
-                <span class="badge badge--soft mb-3" style="display:inline-block;">Khusus Panitia SPMB</span>
-                <h2 style="font-size:var(--fs-2xl);font-weight:900;letter-spacing:-.025em;line-height:1.15;margin-bottom:var(--s2);">
-                    Masuk Panel SPMB
-                </h2>
-                <p class="text-sm text-muted mb-6">
-                    Halaman ini hanya untuk akun <strong>Admin SPMB</strong> —
-                    pengelola penerimaan murid baru.
-                </p>
-            @else
-                <h2 style="font-size:var(--fs-2xl);font-weight:900;letter-spacing:-.025em;line-height:1.15;margin-bottom:var(--s2);">
-                    Masuk ke Akun
-                </h2>
-                <p class="text-sm text-muted mb-6">
-                    Gunakan email dan password yang terdaftar.
-                </p>
-            @endif
+            <h2 style="font-size:var(--fs-2xl);font-weight:900;letter-spacing:-.025em;line-height:1.15;margin-bottom:var(--s2);">
+                Masuk ke Akun
+            </h2>
+            <p class="text-sm text-muted mb-6">
+                Gunakan email dan password yang terdaftar.
+                Panitia SPMB dan peserta memakai halaman ini.
+            </p>
 
             @if ($errors->any())
                 <div class="alert alert--danger">{{ $errors->first() }}</div>
@@ -78,13 +67,11 @@
                     <label class="row text-sm text-muted" style="gap:var(--s2);cursor:pointer;">
                         <input type="checkbox" name="remember"> Ingat saya
                     </label>
-                    @unless ($panelSpmb)
-                        <a href="#" class="text-sm text-green font-bold">Lupa password?</a>
-                    @endunless
+                    <a href="#" class="text-sm text-green font-bold">Lupa password?</a>
                 </div>
 
                 <button type="submit" class="btn btn--primary btn--block btn--lg">
-                    {{ $panelSpmb ? 'Masuk Panel SPMB' : 'Masuk' }}
+                    Masuk
                 </button>
             </form>
 
@@ -98,16 +85,6 @@
                     <strong>Untuk peserta SPMB:</strong> gunakan email dan kata sandi
                     yang kamu buat saat mengisi formulir pendaftaran.
                 </div>
-
-                <p class="text-sm text-muted text-center mt-4">
-                    Panitia penerimaan murid baru?
-                    <a href="{{ route('spmb.login') }}" class="text-green font-bold">Masuk panel SPMB</a>
-                </p>
-            @else
-                <p class="text-sm text-muted text-center mt-6">
-                    Bukan panitia SPMB?
-                    <a href="{{ route('login') }}" class="text-green font-bold">Masuk halaman utama</a>
-                </p>
             @endif
 
             <p class="text-center mt-6">

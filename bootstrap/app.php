@@ -11,16 +11,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Tamu yang membuka panel admin harus diarahkan ke pintu yang sesuai,
-        // bukan selalu ke /login. Karena middleware `auth` bawaan berjalan
-        // lebih dulu, arahkan lewat redirectGuestsTo.
-        $middleware->redirectGuestsTo(function ($request) {
-            if ($request->is('panel-spmb', 'panel-spmb/*')) {
-                return route('spmb.login');
-            }
-
-            return route('login');
-        });
+        // Sejak login disatukan, semua tamu diarahkan ke satu halaman /login.
+        // Tidak perlu lagi memilih pintu berdasarkan panel yang dibuka.
+        $middleware->redirectGuestsTo(fn ($request) => route('login'));
 
         // Alias middleware pembatas panel.
         // admin.utama : hanya peran admin_utama  -> /admin

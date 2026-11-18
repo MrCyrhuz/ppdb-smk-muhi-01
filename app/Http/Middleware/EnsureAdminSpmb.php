@@ -19,7 +19,8 @@ class EnsureAdminSpmb
         $user = $request->user();
 
         if (! $user) {
-            return redirect()->guest(route('spmb.login'));
+            // Tamu diarahkan ke satu-satunya halaman login.
+            return redirect()->guest(route('login'));
         }
 
         if (! $user->canAccessPanelSpmb()) {

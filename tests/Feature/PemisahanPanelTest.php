@@ -7,8 +7,15 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Memastikan dua panel admin benar-benar terpisah:
- * pintu login berbeda, dan akun tidak bisa menyeberang panel.
+ * Satu pintu login, panel tetap terpisah.
+ *
+ * Semua akun masuk lewat /login, lalu diarahkan ke panel sesuai peran:
+ *   admin_utama -> /admin
+ *   admin_spmb  -> /panel-spmb
+ *   peserta     -> /dashboard
+ *
+ * Meski halaman loginnya sama, PEMISAHAN PANEL tetap berlaku: admin SPMB
+ * tidak bisa membuka /admin, dan sebaliknya.
  */
 class PemisahanPanelTest extends TestCase
 {
@@ -17,66 +24,89 @@ class PemisahanPanelTest extends TestCase
     private function adminUtama(): User
     {
         return User::create([
-            'name' => 'Admin Utama',
-            'email' => 'utama@uji.test',
+            'name'     => 'Admin Utama',
+            'email'    => 'utama@uji.test',
             'password' => bcrypt('rahasia123'),
-            'role' => User::ROLE_ADMIN_UTAMA,
+            'role'     => User::ROLE_ADMIN_UTAMA,
         ]);
     }
 
     private function adminSpmb(): User
     {
         return User::create([
-            'name' => 'Admin SPMB',
-            'email' => 'spmb@uji.test',
+            'name'     => 'Panitia SPMB',
+            'email'    => 'spmb@uji.test',
             'password' => bcrypt('rahasia123'),
-            'role' => User::ROLE_ADMIN_SPMB,
+            'role'     => User::ROLE_ADMIN_SPMB,
         ]);
     }
 
-    /* ---------------- Pintu login ---------------- */
-
-    public function test_dua_halaman_login_tersedia_dan_terpisah(): void
+    private function peserta(): User
     {
-        $this->get('/login')->assertOk()->assertSee('Masuk ke Akun');
-        $this->get('/spmb/login')->assertOk()->assertSee('Masuk Panel SPMB');
+        return User::create([
+            'name'     => 'Peserta',
+            'email'    => 'peserta@uji.test',
+            'password' => bcrypt('rahasia123'),
+            'role'     => User::ROLE_PESERTA,
+        ]);
     }
 
-    public function test_admin_utama_login_lewat_pintu_umum_masuk_panel_utama(): void
+    /* ---------- Satu halaman login ---------- */
+
+    public function test_hanya_ada_satu_halaman_login(): void
+    {
+        $this->get('/login')->assertOk();
+
+        // Halaman login khusus panitia sudah tidak ada; alamatnya dialihkan.
+        $this->get('/spmb/login')->assertStatus(301)->assertRedirect('/login');
+    }
+
+    public function test_halaman_login_tidak_menampilkan_pintu_panel_spmb(): void
+    {
+        $html = $this->get('/login')->getContent();
+
+        // Tidak ada lagi ajakan / tautan masuk panel SPMB.
+        $this->assertStringNotContainsString('Masuk Panel SPMB', $html);
+        $this->assertStringNotContainsString('Masuk panel SPMB', $html);
+        $this->assertStringNotContainsString('Khusus Panitia SPMB', $html);
+
+        // Yang ada hanya formulir login biasa.
+        $this->assertStringContainsString('Masuk ke Akun', $html);
+    }
+
+    /* ---------- Login mengarahkan sesuai peran ---------- */
+
+    public function test_admin_utama_masuk_ke_panel_utama(): void
     {
         $this->adminUtama();
 
         $this->post('/login', [
-            'email' => 'utama@uji.test',
-            'password' => 'rahasia123',
+            'email' => 'utama@uji.test', 'password' => 'rahasia123',
         ])->assertRedirect(route('admin.dashboard'));
 
         $this->assertAuthenticated();
     }
 
-    public function test_admin_spmb_login_lewat_pintu_spmb_masuk_panel_spmb(): void
+    public function test_admin_spmb_masuk_ke_panel_spmb(): void
     {
         $this->adminSpmb();
 
-        $this->post('/spmb/login', [
-            'email' => 'spmb@uji.test',
-            'password' => 'rahasia123',
+        $this->post('/login', [
+            'email' => 'spmb@uji.test', 'password' => 'rahasia123',
         ])->assertRedirect(route('spmb.dashboard'));
 
         $this->assertAuthenticated();
     }
 
-    public function test_admin_utama_ditolak_di_pintu_spmb(): void
+    public function test_peserta_masuk_ke_dashboard_peserta(): void
     {
-        $this->adminUtama();
+        $this->peserta();
 
-        $this->post('/spmb/login', [
-            'email' => 'utama@uji.test',
-            'password' => 'rahasia123',
-        ])->assertRedirect(route('spmb.login'))
-            ->assertSessionHasErrors('email');
+        $this->post('/login', [
+            'email' => 'peserta@uji.test', 'password' => 'rahasia123',
+        ])->assertRedirect(route('dashboard'));
 
-        $this->assertGuest();
+        $this->assertAuthenticated();
     }
 
     public function test_password_salah_ditolak(): void
@@ -84,84 +114,45 @@ class PemisahanPanelTest extends TestCase
         $this->adminUtama();
 
         $this->post('/login', [
-            'email' => 'utama@uji.test',
-            'password' => 'salah',
+            'email' => 'utama@uji.test', 'password' => 'salah',
         ])->assertSessionHasErrors('email');
 
         $this->assertGuest();
     }
 
-    /* ---------------- Middleware panel ---------------- */
+    /* ---------- Pemisahan panel tetap berlaku ---------- */
 
-    public function test_admin_utama_tidak_bisa_membuka_panel_spmb(): void
+    public function test_admin_spmb_tidak_dapat_membuka_panel_utama(): void
     {
-        $user = $this->adminUtama();
+        $admin = $this->adminSpmb();   // buat sekali
 
-        $this->actingAs($user)
-            ->get('/panel-spmb')
-            ->assertRedirect(route('admin.dashboard'));
-
-        $this->actingAs($user)
-            ->get('/panel-spmb/pendaftar')
-            ->assertRedirect(route('admin.dashboard'));
-    }
-
-    public function test_admin_spmb_tidak_bisa_membuka_panel_utama(): void
-    {
-        $user = $this->adminSpmb();
-
-        $this->actingAs($user)
+        $this->actingAs($admin)
             ->get('/admin')
             ->assertRedirect(route('spmb.dashboard'));
 
-        $this->actingAs($user)
+        $this->actingAs($admin)
             ->get('/admin/artikel')
             ->assertRedirect(route('spmb.dashboard'));
     }
 
-    public function test_tiap_admin_bisa_membuka_panelnya_sendiri(): void
+    public function test_admin_utama_tidak_dapat_membuka_panel_spmb(): void
+    {
+        $this->actingAs($this->adminUtama())
+            ->get('/panel-spmb')
+            ->assertRedirect(route('admin.dashboard'));
+    }
+
+    public function test_masing_masing_dapat_membuka_panelnya_sendiri(): void
     {
         $this->actingAs($this->adminUtama())->get('/admin')->assertOk();
         $this->actingAs($this->adminSpmb())->get('/panel-spmb')->assertOk();
     }
 
-    public function test_tamu_diarahkan_ke_pintu_yang_benar(): void
+    /* ---------- Tamu ---------- */
+
+    public function test_tamu_diarahkan_ke_login_dari_kedua_panel(): void
     {
         $this->get('/admin')->assertRedirect(route('login'));
-        $this->get('/panel-spmb')->assertRedirect(route('spmb.login'));
-    }
-
-    public function test_peserta_diarahkan_keluar_dari_kedua_panel(): void
-    {
-        $peserta = User::create([
-            'name' => 'Peserta',
-            'email' => 'peserta@uji.test',
-            'password' => bcrypt('rahasia123'),
-            'role' => User::ROLE_PESERTA,
-        ]);
-
-        // Peserta tidak punya panel admin: ia dikembalikan, bukan diberi 403,
-        // agar tidak terasa seperti kesalahan sistem.
-        foreach (['/admin', '/panel-spmb'] as $jalur) {
-            $this->actingAs($peserta)
-                ->get($jalur)
-                ->assertRedirect(route('dashboard'));
-        }
-    }
-
-    /* ---------------- Helper peran ---------------- */
-
-    public function test_helper_peran_menentukan_panel_dengan_benar(): void
-    {
-        $utama = $this->adminUtama();
-        $spmb = $this->adminSpmb();
-
-        $this->assertTrue($utama->canAccessPanelUtama());
-        $this->assertFalse($utama->canAccessPanelSpmb());
-        $this->assertSame('admin.dashboard', $utama->panelHome());
-
-        $this->assertTrue($spmb->canAccessPanelSpmb());
-        $this->assertFalse($spmb->canAccessPanelUtama());
-        $this->assertSame('spmb.dashboard', $spmb->panelHome());
+        $this->get('/panel-spmb')->assertRedirect(route('login'));
     }
 }

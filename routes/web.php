@@ -68,20 +68,22 @@ Route::get('/daftar/sukses/{nomor}', [DaftarController::class, 'sukses'])->name(
 
 /*
 |--------------------------------------------------------------------------
-| Auth — DUA PINTU TERPISAH
+| Auth — SATU PINTU LOGIN
 |
-| /login        pintu utama  (admin_utama, peserta)
-| /spmb/login   pintu khusus (admin_spmb saja)
+| Semua akun masuk lewat /login, lalu diarahkan ke panel sesuai peran:
+|   admin_utama -> /admin
+|   admin_spmb  -> /panel-spmb
+|   peserta     -> /dashboard
 |
-| Pintu SPMB menolak akun non-SPMB, dan pintu utama tetap menerima
-| keduanya supaya pengelolaan tidak terkunci bila peran salah isi.
+| Alamat /spmb/login yang dulu dipakai tetap hidup sebagai pengalihan
+| supaya tautan atau bookmark lama tidak mati.
 |--------------------------------------------------------------------------
 */
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 
-Route::get('/spmb/login', [AuthController::class, 'showLoginSpmb'])->name('spmb.login');
-Route::post('/spmb/login', [AuthController::class, 'loginSpmb'])->name('spmb.login.attempt');
+// Alamat lama pintu panitia SPMB — dialihkan, bukan dihapus.
+Route::redirect('/spmb/login', '/login', 301);
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::post('/spmb/logout', [AuthController::class, 'logout'])->name('spmb.logout');
