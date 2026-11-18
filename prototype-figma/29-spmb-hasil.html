@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="PROTOTYPE">
+    <title>Pengumuman Hasil —  Admin SPMB </title>
+    <link rel="icon" type="image/png" href="assets/images/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="assets/css/app-figma.css">
+    <style>
+        body { background: #f1f5f9; }
+        .admin-wrap { display: flex; min-height: 100vh; }
+
+        .admin-sidebar {
+            width: 250px;
+            background: linear-gradient(170deg, var(--green-deep) 0%, var(--green-hero-b) 100%);
+            color: #fff;
+            padding: var(--s5);
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .admin-main {
+            flex: 1;
+            min-width: 0;
+            padding: var(--s6);
+        }
+
+        @media (min-width: 1280px) {
+            .admin-main { padding: var(--s8); }
+        }
+
+        .admin-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #fff;
+            display: grid;
+            place-items: center;
+            padding: 5px;
+            flex-shrink: 0;
+        }
+
+        /* Tinggi eksplisit — persentase tidak dihitung pada grid item,
+           sehingga gambar meluber dan logo tampak turun.
+           40px kotak - 2x5px padding = 30px. */
+        .admin-logo img {
+            width: auto;
+            height: 30px;
+            max-width: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .alink {
+            display: flex;
+            align-items: center;
+            gap: var(--s3);
+            padding: 10px var(--s3);
+            margin-bottom: 2px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, .55);
+            transition: background .18s, color .18s;
+            width: 100%;
+            border: 0;
+            background: 0;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .alink:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+        .alink.is-active { background: rgba(255,255,255,.16); color: #fff; font-weight: 700; }
+        .alink svg { flex-shrink: 0; }
+
+        .admin-header {
+            background: #fff;
+            border-radius: var(--r-lg);
+            padding: var(--s4) var(--s5);
+            margin-bottom: var(--s5);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--s4);
+            box-shadow: var(--sh-sm);
+        }
+
+        .admin-title {
+            font-size: var(--fs-xl);
+            font-weight: 900;
+            letter-spacing: -.02em;
+            line-height: 1.2;
+        }
+
+        @media (max-width: 900px) {
+            .admin-wrap { flex-direction: column; }
+            .admin-sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+                padding: var(--s3) var(--s4);
+            }
+            .admin-sidebar nav {
+                display: flex;
+                gap: var(--s2);
+                overflow-x: auto;
+                padding-bottom: 2px;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .admin-sidebar nav::-webkit-scrollbar { display: none; }
+            .admin-sidebar nav .alink {
+                margin-bottom: 0;
+                white-space: nowrap;
+                width: auto;
+                flex-shrink: 0;
+            }
+            .admin-sidebar__logout { display: none; }
+            .admin-sidebar__brand { margin-bottom: var(--s3); }
+            .admin-main { padding: var(--s4); }
+        }
+    </style>
+    <style>
+  /* Kunci lebar untuk impor Figma: satu frame desktop yang konsisten. */
+  html, body { width: 1440px; min-width: 1440px; }
+  * { transition: none !important; animation: none !important; }
+</style>
+</head>
+<body>
+<div class="admin-wrap">
+
+    
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar__brand" style="margin-bottom:var(--s6);">
+            <div class="row" style="gap:var(--s3);">
+                <div class="admin-logo">
+                    <img src="assets/images/logo.png" alt="Logo SMK Muhammadiyah 01 Kota Bekasi" width="398" height="490">
+                </div>
+                <div style="min-width:0;">
+                    <div style="font-size:13px;font-weight:800;color:#fff;line-height:1.25;">Admin SPMB</div>
+                    <div style="font-size:10.5px;color:rgba(255,255,255,.45);line-height:1.3;">Penerimaan Murid Baru</div>
+                </div>
+            </div>
+        </div>
+
+        <nav aria-label="Menu Admin SPMB">
+                            
+                <a href="26-spmb-dashboard.html" class="alink ">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                    Dashboard SPMB
+                </a>
+                <a href="27-spmb-pendaftar.html" class="alink ">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    Data Pendaftar
+                </a>
+                <a href="28-spmb-verifikasi.html" class="alink ">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    Verifikasi
+                </a>
+                <a href="29-spmb-hasil.html" class="alink is-active">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                    Pengumuman Hasil
+                </a>
+                <a href="32-spmb-gelombang.html" class="alink ">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+                    Jadwal Gelombang
+                </a>
+                <a href="31-spmb-bank-soal.html" class="alink ">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V6a2 2 0 0 1 2-2h9l5 5v10.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5Z"/><path d="M8 9h6M8 13h8M8 17h4"/></svg>
+                    Bank Soal
+                </a>
+                <a href="30-spmb-laporan.html" class="alink ">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    Laporan
+                </a>
+            
+            
+            <div style="margin:var(--s5) 0 var(--s3);padding-top:var(--s4);border-top:1px solid rgba(255,255,255,.12);">
+                <div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.35);padding:0 var(--s3);">
+                    Panel lain
+                </div>
+            </div>
+                            <a href="21-admin-dashboard.html" class="alink">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+                    Admin Utama
+                </a>
+                    </nav>
+
+        <div class="admin-sidebar__logout" style="margin-top:auto;padding-top:var(--s8);">
+            <form method="POST" action="#/logout">
+                <input type="hidden" name="_token" value="PROTOTYPE" autocomplete="off">                <button type="submit" class="alink">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    Keluar
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    
+    <div class="admin-main">
+        <div class="admin-header">
+            <div style="min-width:0;">
+                <h1 class="admin-title">Pengumuman Hasil Seleksi</h1>
+                <p class="text-xs text-muted mt-1">SPMB 2027/2028</p>
+            </div>
+            <span class="text-sm text-muted" style="white-space:nowrap;">Panitia SPMB</span>
+        </div>
+
+                        
+        
+
+<div class="stat-grid">
+    <div class="stat">
+        <span class="stat__label">Total pendaftar</span>
+        <span class="stat__value">8</span>
+    </div>
+    <div class="stat">
+        <span class="stat__label">Sudah diumumkan</span>
+        <span class="stat__value">1</span>
+    </div>
+    <div class="stat">
+        <span class="stat__label">Diterima</span>
+        <span class="stat__value stat__value--ok">1</span>
+    </div>
+    <div class="stat">
+        <span class="stat__label">Cadangan</span>
+        <span class="stat__value">0</span>
+    </div>
+    <div class="stat">
+        <span class="stat__label">Tidak diterima</span>
+        <span class="stat__value">0</span>
+    </div>
+</div>
+
+
+<div class="adm-bar">
+    <div class="adm-bar__left">
+        <span class="adm-bar__count">
+            1 dari 8 sudah diumumkan
+        </span>
+    </div>
+    <div class="adm-bar__right">
+        <form method="POST" action="#/panel-spmb/hasil/umumkan-semua"
+              onsubmit="return confirm('Umumkan semua hasil yang sudah diputuskan? Peserta akan langsung bisa melihatnya.')">
+            <input type="hidden" name="_token" value="PROTOTYPE" autocomplete="off">            <button type="submit" class="btn btn--teal btn--sm">Umumkan semua</button>
+        </form>
+
+                    <form method="POST" action="#/panel-spmb/hasil/tarik-semua"
+                  onsubmit="return confirm('Tarik kembali semua pengumuman? Peserta tidak akan melihat hasilnya lagi.')">
+                <input type="hidden" name="_token" value="PROTOTYPE" autocomplete="off">                <button type="submit" class="btn btn--danger-ghost btn--sm">Tarik semua</button>
+            </form>
+            </div>
+</div>
+
+
+<form method="GET" class="adm-filter">
+    <input type="search" name="q" value="" class="adm-filter__search"
+           placeholder="Cari nama, nomor pendaftaran, atau NISN…">
+
+    <select name="status" class="adm-filter__select">
+        <option value="semua" selected>Semua</option>
+        <option value="belum" >Belum diumumkan</option>
+        <option value="sudah" >Sudah diumumkan</option>
+    </select>
+
+    <button type="submit" class="btn btn--outline-soft btn--sm">Terapkan</button>
+    </form>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Pendaftar</th>
+                    <th>Jurusan</th>
+                    <th style="width:110px;">Nilai</th>
+                    <th style="width:140px;">Keputusan</th>
+                    <th style="width:150px;">Pengumuman</th>
+                    <th style="width:110px;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                                                        <tr>
+                        <td>
+                            <div class="adm-cell-title">Ahmad Fauzan</div>
+                            <div class="adm-cell-sub">SPMB-2027-0007</div>
+                        </td>
+                        <td class="adm-cell-sub">
+                            TJKT
+                            <div>Gelombang 1</div>
+                        </td>
+                        <td>
+                                                            <span class="adm-cell-sub">—</span>
+                                                    </td>
+                        <td>
+                                                            <span class="badge badge--info">Belum diputuskan</span>
+                                                    </td>
+                        <td>
+                                                            <span class="adm-cell-sub">Belum</span>
+                                                    </td>
+                        <td>
+                            <a href="#/panel-spmb/hasil/9/putuskan" class="btn btn--ghost btn--xs">
+                                Putuskan
+                            </a>
+                        </td>
+                    </tr>
+                                                        <tr>
+                        <td>
+                            <div class="adm-cell-title">Andi Firmansyah</div>
+                            <div class="adm-cell-sub">SPMB-2027-0004</div>
+                        </td>
+                        <td class="adm-cell-sub">
+                            TJKT
+                            <div>Gelombang 3</div>
+                        </td>
+                        <td>
+                                                            <span class="adm-cell-sub">—</span>
+                                                    </td>
+                        <td>
+                                                            <span class="badge badge--info">Belum diputuskan</span>
+                                                    </td>
+                        <td>
+                                                            <span class="adm-cell-sub">Belum</span>
+                                                    </td>
+                        <td>
+                            <a href="#/panel-spmb/hasil/5/putuskan" class="btn btn--ghost btn--xs">
+                                Putuskan
+                            </a>
+                        </td>
+                    </tr>
+                                                        <tr>
+                        <td>
+                            <div class="adm-cell-title">Bagas Prakoso</div>
+                            <div class="adm-cell-sub">SPMB-2027-0002</div>
+                        </td>
+                        <td class="adm-cell-sub">
+                            MPLB
+                            <div>Gelombang 2</div>
+                        </td>
+                        <td>
+                                                            <span class="adm-cell-sub">—</span>
+                                                    </td>
+                        <td>
+                                                            <span class="badge badge--info">Belum diputuskan</span>
+                                                    </td>
+                        <td>
+                                                            <span class="adm-cell-sub">Belum</span>
+                                                    </td>
+                        <td>
+                            <a href="#/panel-spmb/hasil/3/putuskan" class="btn btn--ghost btn--xs">
+                                Putuskan
+                            </a>
+                        </td>
+                    </tr>
+                                                        <tr>
+                        <td>
+                            <div class="adm-cell-title">Nadia Putri Ramadhani</div>
+                            <div class="adm-cell-sub">SPMB-2027-0001</div>
+                        </td>
+                        <td class="adm-cell-sub">
+                            TJKT
+                            <div>Gelombang 1</div>
+                        </td>
+                        <td>
+                                                            <span class="adm-cell-sub">—</span>
+                                                    </td>
+                        <td>
+                                                            <span class="badge badge--info">Belum diputuskan</span>
+                                                    </td>
+                        <td>
+                                                            <span class="adm-cell-sub">Belum</span>
+                                                    </td>
+                        <td>
+                            <a href="#/panel-spmb/hasil/2/putuskan" class="btn btn--ghost btn--xs">
+                                Putuskan
+                            </a>
+                        </td>
+                    </tr>
+                                                        <tr>
+                        <td>
+                            <div class="adm-cell-title">Putri</div>
+                            <div class="adm-cell-sub">SPMB-2027-0008</div>
+                        </td>
+                        <td class="adm-cell-sub">
+                            TJKT
+                            <div>Gelombang 1</div>
+                        </td>
+                        <td>
+                                                            <strong>53</strong>
+                                                    </td>
+                        <td>
+                                                            <span class="badge badge--success">Diterima</span>
+                                                    </td>
+                        <td>
+                                                            <span class="badge badge--success">Diumumkan</span>
+                                <div class="adm-cell-sub">14/11/2026 19:40</div>
+                                                    </td>
+                        <td>
+                            <a href="#/panel-spmb/hasil/12/putuskan" class="btn btn--ghost btn--xs">
+                                Ubah
+                            </a>
+                        </td>
+                    </tr>
+                                                        <tr>
+                        <td>
+                            <div class="adm-cell-title">Putri Ayu Lestari</div>
+                            <div class="adm-cell-sub">SPMB-2027-0005</div>
+                        </td>
+                        <td class="adm-cell-sub">
+                            MPLB
+                            <div>Gelombang 1</div>
+                        </td>
+                        <td>
+                                                            <span class="adm-cell-sub">—</span>
+                                                    </td>
+                        <td>
+                                                            <span class="badge badge--info">Belum diputuskan</span>
+                                                    </td>
+                        <td>
+                                                            <span class="adm-cell-sub">Belum</span>
+                                                    </td>
+                        <td>
+                            <a href="#/panel-spmb/hasil/6/putuskan" class="btn btn--ghost btn--xs">
+                                Putuskan
+                            </a>
+                        </td>
+                    </tr>
+                                                        <tr>
+                        <td>
+                            <div class="adm-cell-title">Reza Maulana</div>
+                            <div class="adm-cell-sub">SPMB-2027-0006</div>
+                        </td>
+                        <td class="adm-cell-sub">
+                            MPLB
+                            <div>Gelombang 2</div>
+                        </td>
+                        <td>
+                                                            <span class="adm-cell-sub">—</span>
+                                                    </td>
+                        <td>
+                                                            <span class="badge badge--info">Belum diputuskan</span>
+                                                    </td>
+                        <td>
+                                                            <span class="adm-cell-sub">Belum</span>
+                                                    </td>
+                        <td>
+                            <a href="#/panel-spmb/hasil/7/putuskan" class="btn btn--ghost btn--xs">
+                                Putuskan
+                            </a>
+                        </td>
+                    </tr>
+                                                        <tr>
+                        <td>
+                            <div class="adm-cell-title">Siti Rahmawati</div>
+                            <div class="adm-cell-sub">SPMB-2027-0003</div>
+                        </td>
+                        <td class="adm-cell-sub">
+                            TJKT
+                            <div>Gelombang 1</div>
+                        </td>
+                        <td>
+                                                            <span class="adm-cell-sub">—</span>
+                                                    </td>
+                        <td>
+                                                            <span class="badge badge--info">Belum diputuskan</span>
+                                                    </td>
+                        <td>
+                                                            <span class="adm-cell-sub">Belum</span>
+                                                    </td>
+                        <td>
+                            <a href="#/panel-spmb/hasil/4/putuskan" class="btn btn--ghost btn--xs">
+                                Putuskan
+                            </a>
+                        </td>
+                    </tr>
+                            </tbody>
+        </table>
+    </div>
+
+    <div class="adm-pager"></div>
+
+    </div>
+</div>
+</body>
+</html>
