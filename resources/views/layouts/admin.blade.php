@@ -48,7 +48,16 @@
             flex-shrink: 0;
         }
 
-        .admin-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        /* Tinggi eksplisit — persentase tidak dihitung pada grid item,
+           sehingga gambar meluber dan logo tampak turun.
+           40px kotak - 2x5px padding = 30px. */
+        .admin-logo img {
+            width: auto;
+            height: 30px;
+            max-width: 100%;
+            object-fit: contain;
+            display: block;
+        }
 
         .alink {
             display: flex;

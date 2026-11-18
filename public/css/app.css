@@ -1253,15 +1253,21 @@ input[type="file"].input {
     box-shadow: 0 6px 24px rgba(0, 0, 0, .3);
 }
 
+/* Tinggi eksplisit — persentase tidak dihitung pada grid item, sehingga
+   gambar meluber keluar kotak dan logo tampak turun. Sama seperti
+   .brand__mark img. 76px kotak - 2x9px padding = 58px. */
 .auth-top__logo img {
-    width: 100%;
-    height: 100%;
+    width: auto;
+    height: 58px;
+    max-width: 100%;
     object-fit: contain;
     display: block;
 }
 
 @media (min-width: 1024px) {
     .auth-top__logo { margin: 0 0 var(--s6); width: 88px; height: 88px; padding: 11px; }
+    /* 88px kotak - 2x11px padding = 66px */
+    .auth-top__logo img { height: 66px; }
 }
 
 .auth-top__title {
@@ -1511,8 +1517,13 @@ input[type="file"].input {
     background: #fff; display: grid; place-items: center; padding: 8px;
     flex-shrink: 0; box-shadow: var(--sh-sm);
 }
-.landing-hero__logo img { width: 100%; height: 100%; object-fit: contain; }
-@media (min-width: 1024px) { .landing-hero__logo { width: 62px; height: 62px; padding: 9px; } }
+/* Tinggi eksplisit: persentase tidak dihitung pada grid item,
+   sehingga gambar meluber dan logo tampak turun. */
+.landing-hero__logo img { width: auto; height: 38px; max-width: 100%; object-fit: contain; display: block; }
+@media (min-width: 1024px) {
+    .landing-hero__logo { width: 62px; height: 62px; padding: 9px; }
+    .landing-hero__logo img { height: 44px; }
+}
 
 .landing-hero__school { display: flex; flex-direction: column; gap: 2px; }
 .landing-hero__school-name {
@@ -1935,7 +1946,9 @@ input[type="file"].input {
     width: 40px; height: 40px; border-radius: 10px; background: #fff;
     display: grid; place-items: center; padding: 5px; flex-shrink: 0;
 }
-.site-footer__logo img { width: 100%; height: 100%; object-fit: contain; }
+/* Tinggi eksplisit: persentase tidak dihitung pada grid item,
+   sehingga gambar meluber dan logo tampak turun. */
+.site-footer__logo img { width: auto; height: 30px; max-width: 100%; object-fit: contain; display: block; }
 
 .site-footer__name {
     font-size: 12px; font-weight: 900; letter-spacing: .02em;
@@ -2147,7 +2160,9 @@ input[type="file"].input {
     width: 38px; height: 38px; border-radius: 9px; background: var(--surface-2);
     display: grid; place-items: center; padding: 5px; flex-shrink: 0;
 }
-.exam-head__logo img { width: 100%; height: 100%; object-fit: contain; }
+/* Tinggi eksplisit: persentase tidak dihitung pada grid item,
+   sehingga gambar meluber dan logo tampak turun. */
+.exam-head__logo img { width: auto; height: 28px; max-width: 100%; object-fit: contain; display: block; }
 
 .exam-head__title {
     display: block; font-size: 14px; font-weight: 900;
