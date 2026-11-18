@@ -98,8 +98,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/hasil-seleksi', [PesertaController::class, 'hasilSeleksi'])->name('peserta.hasil');
 
     Route::get('/asesmen/cbt', [AsesmenController::class, 'cbt'])->name('asesmen.cbt');
-    Route::get('/asesmen/pengetahuan-umum', [AsesmenController::class, 'umum'])->name('asesmen.umum');
-    Route::get('/asesmen/minat-bakat', [AsesmenController::class, 'minat'])->name('asesmen.minat');
+        Route::get('/asesmen/minat-bakat', [AsesmenController::class, 'minat'])->name('asesmen.minat');
     Route::get('/asesmen/hasil', [AsesmenController::class, 'hasil'])->name('asesmen.hasil');
     Route::post('/asesmen/{kode}/simpan', [AsesmenController::class, 'simpan'])->name('asesmen.simpan');
     Route::post('/asesmen/{kode}/selesai', [AsesmenController::class, 'selesai'])->name('asesmen.selesai');

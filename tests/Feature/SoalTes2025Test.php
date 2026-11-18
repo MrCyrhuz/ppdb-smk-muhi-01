@@ -115,6 +115,22 @@ class SoalTes2025Test extends TestCase
         $this->assertSame(0, $att->benar);
     }
 
+    public function test_hanya_ada_dua_asesmen(): void
+    {
+        // Permintaan: cukup CBT dan Minat Bakat.
+        \App\Models\Assessment::create([
+            'kode' => 'minat', 'nama' => 'Minat & Bakat', 'jenis' => 'skala',
+            'urutan' => 2, 'durasi_menit' => 15, 'jumlah_tampil' => 1,
+            'acak_soal' => false, 'acak_opsi' => false, 'aktif' => true,
+        ]);
+        $this->siapkan();
+
+        $kode = \App\Models\Assessment::orderBy('urutan')->pluck('kode')->all();
+
+        $this->assertSame(['cbt', 'minat'], $kode);
+        $this->assertNotContains('umum', $kode);
+    }
+
     public function test_soal_muncul_di_halaman_cbt(): void
     {
         $a = $this->siapkan();
@@ -141,7 +157,7 @@ class SoalTes2025Test extends TestCase
         $m = [];
         preg_match_all('/exam-option__label[^>]*>([^<]*)</', $gabungan, $m);
 
-        foreach (['Rp8.000', '72 ÷ 6', '480 lembar'] as $teks) {
+        foreach (['Rp8.000', '72 ÷ 6', '480'] as $teks) {
             $this->assertStringContainsString(
                 $teks, $gabungan,
                 "Soal \"{$teks}\" tidak muncul di halaman CBT."

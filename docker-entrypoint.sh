@@ -349,24 +349,21 @@ siapkan_database() {
         timeout 120 php artisan db:seed --class=AssessmentSeeder --force 2>&1 | sed 's/^/    /' || true
     fi
 
-    # Soal dari dokumen "SOAL TES SISWA BARU 2025" (numerasi + pengetahuan umum).
-    # Dijalankan bila belum ada, memakai updateOrCreate pada (assessment_id, no)
-    # sehingga aman diulang dan tidak menimpa soal yang sudah diubah panitia.
-    #
-    # PENTING: hitung hanya pada asesmen cbt & umum. Menghitung seluruh tabel
-    # membuat pengecekan selalu terpenuhi, karena asesmen Minat Bakat punya
-    # 42 soal dengan nomor sampai 42.
-    ada_2025=$(timeout 30 php artisan tinker --execute='
-        $ids = \App\Models\Assessment::whereIn("kode", ["cbt","umum"])->pluck("id");
-        echo \App\Models\Question::whereIn("assessment_id", $ids)->where("no", ">=", 41)->count();
+    # Soal CBT dari dokumen "SOAL TES SISWA BARU 2025" (30 butir).
+    # Dijalankan bila bank soal CBT masih kosong. Seeder memakai
+    # updateOrCreate pada (assessment_id, no) sehingga aman diulang dan
+    # tidak menimpa soal yang sudah disunting panitia.
+    ada_cbt=$(timeout 30 php artisan tinker --execute='
+        $id = \App\Models\Assessment::where("kode", "cbt")->value("id");
+        echo $id ? \App\Models\Question::where("assessment_id", $id)->count() : 0;
     ' 2>/dev/null | tr -dc '0-9')
-    ada_2025=${ada_2025:-0}
+    ada_cbt=${ada_cbt:-0}
 
-    if [ "$ada_2025" = "0" ]; then
-        log "Soal Tes 2025 belum ada — memuat"
+    if [ "$ada_cbt" = "0" ]; then
+        log "Soal CBT belum ada — memuat dari dokumen Tes 2025"
         timeout 120 php artisan db:seed --class=SoalTes2025Seeder --force 2>&1 | sed 's/^/    /' || true
     else
-        log "Soal Tes 2025 sudah ada ($ada_2025 butir) — tidak diubah"
+        log "Soal CBT sudah ada ($ada_cbt butir) — tidak diubah"
     fi
 
     # Gelombang: isi awal bila periode berjalan belum punya gelombang.

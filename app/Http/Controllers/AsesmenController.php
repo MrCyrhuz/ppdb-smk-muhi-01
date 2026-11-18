@@ -114,7 +114,6 @@ class AsesmenController extends Controller
     }
 
     public function cbt(Request $request)   { return $this->halaman($request, 'cbt'); }
-    public function umum(Request $request)  { return $this->halaman($request, 'umum'); }
     public function minat(Request $request) { return $this->halaman($request, 'minat'); }
 
     /* ==================== SIMPAN JAWABAN (AJAX) ==================== */
