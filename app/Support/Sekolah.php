@@ -76,21 +76,25 @@ class Sekolah
         ];
     }
 
-    /** Visi & Misi */
+    /**
+     * Visi & Misi — sesuai Surat Perubahan Visi dan Misi
+     * Nomor 266/III.4.AU/F/VII/2026, berlaku Tahun Pelajaran 2026–2027.
+     *
+     * Visi dan misi baru ini menggantikan rumusan sebelumnya:
+     *   Visi lama: "Menghasilkan Lulusan yang berakarakter Islami dan Berkualitas"
+     */
     public static function visi(): string
     {
-        return 'Terwujudnya lulusan yang berakhlak mulia, kompeten, berjiwa wirausaha, dan berwawasan global berlandaskan nilai-nilai Muhammadiyah.';
+        return 'Menghasilkan Lulusan SMK yang berakhlak Islami dan Berkualitas serta siap bersaing di Era Globalisasi.';
     }
 
     public static function misi(): array
     {
         return [
-            'Menyelenggarakan pembelajaran yang mengintegrasikan nilai agamis dan kompetensi kejuruan.',
-            'Mengembangkan kurikulum berbasis kebutuhan dunia industri dan dunia kerja.',
-            'Membiasakan ibadah, akhlak mulia, dan kepedulian sosial dalam kehidupan sekolah.',
-            'Meningkatkan kompetensi guru dan tenaga kependidikan secara berkelanjutan.',
-            'Membangun kemitraan dengan industri, perguruan tinggi, dan masyarakat.',
-            'Menumbuhkan jiwa kewirausahaan dan kemandirian peserta didik.',
+            'Menanamkan nilai-nilai Keislaman dan Kemuhammadiyahan.',
+            'Meningkatkan kemampuan Ilmu Pengetahuan dan Teknologi.',
+            'Mampu beradaptasi dan bersaing di Era Globalisasi yang dinamis.',
+            'Menghasilkan lulusan yang siap Bekerja, Melanjutkan dan Wirausaha.',
         ];
     }
 
@@ -107,6 +111,7 @@ class Sekolah
                 ['1999', 'Dirintis', 'Dimulai oleh Majelis Dikdasmen PDM Kota Bekasi.'],
                 ['2000-an', 'Berkembang', 'Penambahan rombongan belajar dan sarana pembelajaran.'],
                 ['Kini', 'Dua jurusan', 'TJKT dan MPLB dengan kemitraan dunia industri.'],
+                ['2026', 'Penyempurnaan visi & misi', 'Berlaku mulai tahun pelajaran 2026–2027 sesuai surat perubahan visi dan misi.'],
             ],
         ];
     }
