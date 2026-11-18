@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="PROTOTYPE">
+    <title>Jadwal Gelombang —  Admin SPMB </title>
+    <link rel="icon" type="image/png" href="assets/images/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="assets/css/app.css">
+    <style>
+        body { background: #f1f5f9; }
+        .admin-wrap { display: flex; min-height: 100vh; }
+
+        .admin-sidebar {
+            width: 250px;
+            background: linear-gradient(170deg, var(--green-deep) 0%, var(--green-hero-b) 100%);
+            color: #fff;
+            padding: var(--s5);
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .admin-main {
+            flex: 1;
+            min-width: 0;
+            padding: var(--s6);
+        }
+
+        @media (min-width: 1280px) {
+            .admin-main { padding: var(--s8); }
+        }
+
+        .admin-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #fff;
+            display: grid;
+            place-items: center;
+            padding: 5px;
+            flex-shrink: 0;
+        }
+
+        /* Tinggi eksplisit — persentase tidak dihitung pada grid item,
+           sehingga gambar meluber dan logo tampak turun.
+           40px kotak - 2x5px padding = 30px. */
+        .admin-logo img {
+            width: auto;
+            height: 30px;
+            max-width: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .alink {
+            display: flex;
+            align-items: center;
+            gap: var(--s3);
+            padding: 10px var(--s3);
+            margin-bottom: 2px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, .55);
+            transition: background .18s, color .18s;
+            width: 100%;
+            border: 0;
+            background: 0;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .alink:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+        .alink.is-active { background: rgba(255,255,255,.16); color: #fff; font-weight: 700; }
+        .alink svg { flex-shrink: 0; }
+
+        .admin-header {
+            background: #fff;
+            border-radius: var(--r-lg);
+            padding: var(--s4) var(--s5);
+            margin-bottom: var(--s5);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--s4);
+            box-shadow: var(--sh-sm);
+        }
+
+        .admin-title {
+            font-size: var(--fs-xl);
+            font-weight: 900;
+            letter-spacing: -.02em;
+            line-height: 1.2;
+        }
+
+        @media (max-width: 900px) {
+            .admin-wrap { flex-direction: column; }
+            .admin-sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+                padding: var(--s3) var(--s4);
+            }
+            .admin-sidebar nav {
+                display: flex;
+                gap: var(--s2);
+                overflow-x: auto;
+                padding-bottom: 2px;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .admin-sidebar nav::-webkit-scrollbar { display: none; }
+            .admin-sidebar nav .alink {
+                margin-bottom: 0;
+                white-space: nowrap;
+                width: auto;
+                flex-shrink: 0;
+            }
+            .admin-sidebar__logout { display: none; }
+            .admin-sidebar__brand { margin-bottom: var(--s3); }
+            .admin-main { padding: var(--s4); }
+        }
+    </style>
+    </head>
+<body>
+<div class="admin-wrap">
+
+    
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar__brand" style="margin-bottom:var(--s6);">
+            <div class="row" style="gap:var(--s3);">
+                <div class="admin-logo">
+                    <img src="assets/images/logo.png" alt="Logo SMK Muhammadiyah 01 Kota Bekasi" width="398" height="490">
+                </div>
+                <div style="min-width:0;">
+                    <div style="font-size:13px;font-weight:800;color:#fff;line-height:1.25;">Admin SPMB</div>
+                    <div style="font-size:10.5px;color:rgba(255,255,255,.45);line-height:1.3;">Penerimaan Murid Baru</div>
+                </div>
+            </div>
+        </div>
+
+        <nav aria-label="Menu Admin SPMB">
+                            
+                <a href="26-spmb-dashboard.html" class="alink ">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                    Dashboard SPMB
+                </a>
+                <a href="27-spmb-pendaftar.html" class="alink ">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    Data Pendaftar
+                </a>
+                <a href="28-spmb-verifikasi.html" class="alink ">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    Verifikasi
+                </a>
+                <a href="29-spmb-hasil.html" class="alink ">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                    Pengumuman Hasil
+                </a>
+                <a href="32-spmb-gelombang.html" class="alink is-active">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+                    Jadwal Gelombang
+                </a>
+                <a href="31-spmb-bank-soal.html" class="alink ">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V6a2 2 0 0 1 2-2h9l5 5v10.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5Z"/><path d="M8 9h6M8 13h8M8 17h4"/></svg>
+                    Bank Soal
+                </a>
+                <a href="30-spmb-laporan.html" class="alink ">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    Laporan
+                </a>
+            
+            
+            <div style="margin:var(--s5) 0 var(--s3);padding-top:var(--s4);border-top:1px solid rgba(255,255,255,.12);">
+                <div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.35);padding:0 var(--s3);">
+                    Panel lain
+                </div>
+            </div>
+                            <a href="21-admin-dashboard.html" class="alink">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+                    Admin Utama
+                </a>
+                    </nav>
+
+        <div class="admin-sidebar__logout" style="margin-top:auto;padding-top:var(--s8);">
+            <form method="POST" action="#/logout">
+                <input type="hidden" name="_token" value="PROTOTYPE" autocomplete="off">                <button type="submit" class="alink">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    Keluar
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    
+    <div class="admin-main">
+        <div class="admin-header">
+            <div style="min-width:0;">
+                <h1 class="admin-title">Jadwal Gelombang</h1>
+                <p class="text-xs text-muted mt-1">Periode 2027/2028 · diatur manual oleh panitia</p>
+            </div>
+            <span class="text-sm text-muted" style="white-space:nowrap;">Panitia SPMB</span>
+        </div>
+
+                        
+        
+    <div class="alert alert--danger" style="margin-bottom:16px;">
+        <strong>Tidak ada gelombang yang sedang dibuka.</strong>
+        Peserta saat ini tidak dapat mendaftar. Buka salah satu gelombang
+        atau periksa tanggalnya. Tanggal hari ini: 18 November 2026.
+    </div>
+
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center;">
+    <a class="btn btn--primary" href="#/panel-spmb/gelombang/tambah?periode=2027%2F2028">
+        + Tambah Gelombang
+    </a>
+
+    <form method="GET" style="display:flex;gap:6px;align-items:center;">
+        <label for="periode" style="font-size:.9rem;color:#555;">Periode</label>
+        <select class="select" id="periode" name="periode" onchange="this.form.submit()" style="width:auto;">
+                            <option value="2027/2028" selected>2027/2028</option>
+                            <option value="2026/2027" >2026/2027</option>
+                            <option value="2025/2026" >2025/2026</option>
+                            <option value="2024/2025" >2024/2025</option>
+                    </select>
+    </form>
+</div>
+
+<div class="card">
+    <div style="overflow-x:auto;">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width:44px;">#</th>
+                    <th>Gelombang</th>
+                    <th>Rentang Tanggal</th>
+                    <th>Keuntungan</th>
+                    <th style="text-align:center;">Status</th>
+                    <th style="text-align:center;">Pendaftar</th>
+                    <th style="text-align:right;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                                                        <tr>
+                        <td style="color:#888;">1</td>
+                        <td>
+                            <strong>Gelombang 1</strong>
+                            <br><small style="color:#777;">
+                                kode: <code>gelombang1</code>
+                                 · Desember                             </small>
+                        </td>
+                        <td>01 Des 2026 – 31 Des 2026</td>
+                        <td>Diskon biaya pendidikan 10%</td>
+                        <td style="text-align:center;">
+                            <span class="badge" style="background:#f4f6f5;color:#6b7280;">
+                                Belum dibuka
+                            </span>
+                                                    </td>
+                        <td style="text-align:center;font-weight:600;">
+                            5
+                        </td>
+                        <td style="text-align:right;white-space:nowrap;">
+                            <a class="btn btn--sm btn--ghost"
+                               href="#/panel-spmb/gelombang/1/edit">Edit</a>
+
+                            <form method="POST" style="display:inline;"
+                                  action="#/panel-spmb/gelombang/1/aktif">
+                                <input type="hidden" name="_token" value="PROTOTYPE" autocomplete="off">                                <button class="btn btn--sm btn--ghost" type="submit">
+                                    Tutup
+                                </button>
+                            </form>
+
+                            <form method="POST" style="display:inline;"
+                                  action="#/panel-spmb/gelombang/1"
+                                  onsubmit="return confirm('Hapus Gelombang 1?');">
+                                <input type="hidden" name="_token" value="PROTOTYPE" autocomplete="off"> <input type="hidden" name="_method" value="DELETE">                                <button class="btn btn--sm btn--danger" type="submit">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                                                        <tr>
+                        <td style="color:#888;">2</td>
+                        <td>
+                            <strong>Gelombang 2</strong>
+                            <br><small style="color:#777;">
+                                kode: <code>gelombang2</code>
+                                 · Januari – Februari                             </small>
+                        </td>
+                        <td>01 Jan 2027 – 28 Feb 2027</td>
+                        <td>Diskon biaya pendidikan 5%</td>
+                        <td style="text-align:center;">
+                            <span class="badge" style="background:#f4f6f5;color:#6b7280;">
+                                Belum dibuka
+                            </span>
+                                                    </td>
+                        <td style="text-align:center;font-weight:600;">
+                            2
+                        </td>
+                        <td style="text-align:right;white-space:nowrap;">
+                            <a class="btn btn--sm btn--ghost"
+                               href="#/panel-spmb/gelombang/2/edit">Edit</a>
+
+                            <form method="POST" style="display:inline;"
+                                  action="#/panel-spmb/gelombang/2/aktif">
+                                <input type="hidden" name="_token" value="PROTOTYPE" autocomplete="off">                                <button class="btn btn--sm btn--ghost" type="submit">
+                                    Tutup
+                                </button>
+                            </form>
+
+                            <form method="POST" style="display:inline;"
+                                  action="#/panel-spmb/gelombang/2"
+                                  onsubmit="return confirm('Hapus Gelombang 2?');">
+                                <input type="hidden" name="_token" value="PROTOTYPE" autocomplete="off"> <input type="hidden" name="_method" value="DELETE">                                <button class="btn btn--sm btn--danger" type="submit">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                                                        <tr>
+                        <td style="color:#888;">3</td>
+                        <td>
+                            <strong>Gelombang 3</strong>
+                            <br><small style="color:#777;">
+                                kode: <code>gelombang3</code>
+                                 · Maret – April                             </small>
+                        </td>
+                        <td>01 Mar 2027 – 30 Apr 2027</td>
+                        <td>Biaya normal</td>
+                        <td style="text-align:center;">
+                            <span class="badge" style="background:#f4f6f5;color:#6b7280;">
+                                Belum dibuka
+                            </span>
+                                                    </td>
+                        <td style="text-align:center;font-weight:600;">
+                            1
+                        </td>
+                        <td style="text-align:right;white-space:nowrap;">
+                            <a class="btn btn--sm btn--ghost"
+                               href="#/panel-spmb/gelombang/3/edit">Edit</a>
+
+                            <form method="POST" style="display:inline;"
+                                  action="#/panel-spmb/gelombang/3/aktif">
+                                <input type="hidden" name="_token" value="PROTOTYPE" autocomplete="off">                                <button class="btn btn--sm btn--ghost" type="submit">
+                                    Tutup
+                                </button>
+                            </form>
+
+                            <form method="POST" style="display:inline;"
+                                  action="#/panel-spmb/gelombang/3"
+                                  onsubmit="return confirm('Hapus Gelombang 3?');">
+                                <input type="hidden" name="_token" value="PROTOTYPE" autocomplete="off"> <input type="hidden" name="_method" value="DELETE">                                <button class="btn btn--sm btn--danger" type="submit">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card" style="margin-top:16px;">
+    <h3 class="card__title" style="margin-bottom:6px;">Siapkan periode berikutnya</h3>
+    <p style="color:#555;line-height:1.6;margin:0 0 12px;">
+        Salin gelombang dari periode ini ke periode berikutnya. Tanggalnya digeser
+        satu tahun otomatis, dan semuanya disalin dalam keadaan <strong>tertutup</strong>
+        supaya tidak membuka pendaftaran sebelum Anda siap.
+    </p>
+
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

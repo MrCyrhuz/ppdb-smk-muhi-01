@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prototype — SPMB SMK Muhammadiyah 01 Kota Bekasi</title>
+<style>
+  :root { --hijau:#046a38; --gelap:#023d21; --bg:#f6f8f7; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+         background:var(--bg); color:#1f2937; line-height:1.6; }
+  header { background:linear-gradient(135deg,var(--gelap),var(--hijau)); color:#fff;
+            padding:48px 24px; }
+  header h1 { margin:0 0 8px; font-size:1.9rem; font-weight:800; letter-spacing:-.02em; }
+  header p { margin:0; opacity:.9; }
+  header .meta { margin-top:16px; font-size:.85rem; opacity:.75; }
+  main { max-width:1100px; margin:0 auto; padding:32px 24px 64px; }
+  .bagian { margin-bottom:40px; }
+  .bagian h2 { font-size:1.1rem; text-transform:uppercase; letter-spacing:.08em;
+                color:var(--gelap); border-bottom:2px solid #d8e3dd; padding-bottom:8px; }
+  .hitung { font-size:.75rem; font-weight:500; color:#6b7280;
+             text-transform:none; letter-spacing:0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; }
+  .kartu { display:block; background:#fff; border:1px solid #e2e8e5; border-radius:10px;
+            padding:16px; text-decoration:none; color:inherit; transition:.15s; }
+  .kartu:hover { border-color:var(--hijau); box-shadow:0 4px 16px rgba(4,106,56,.12);
+                  transform:translateY(-2px); }
+  .kartu__no { font-size:.75rem; font-weight:700; color:var(--hijau); }
+  .kartu__judul { font-weight:600; margin:4px 0 6px; }
+  .kartu__berkas { font-size:.72rem; color:#9ca3af; font-family:ui-monospace,monospace; }
+  footer { text-align:center; padding:24px; color:#9ca3af; font-size:.8rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Prototype Antarmuka</h1>
+  <p>SPMB — Sistem Penerimaan Murid Baru · SMK Muhammadiyah 01 Kota Bekasi</p>
+  <div class="meta">32 halaman · dibuat otomatis dari aplikasi Laravel</div>
+</header>
+<main>
+  <section class="bagian">
+    <h2>Publik <span class="hitung">14 halaman</span></h2>
+    <div class="grid">
+      <a class="kartu" href="01-beranda.html">
+        <div class="kartu__no">01</div>
+        <div class="kartu__judul">Beranda</div>
+        <div class="kartu__berkas">01-beranda.html</div>
+      </a>
+      <a class="kartu" href="02-spmb.html">
+        <div class="kartu__no">02</div>
+        <div class="kartu__judul">SPMB</div>
+        <div class="kartu__berkas">02-spmb.html</div>
+      </a>
+      <a class="kartu" href="03-program-keahlian.html">
+        <div class="kartu__no">03</div>
+        <div class="kartu__judul">Program Keahlian</div>
+        <div class="kartu__berkas">03-program-keahlian.html</div>
+      </a>
+      <a class="kartu" href="04-alur-pendaftaran.html">
+        <div class="kartu__no">04</div>
+        <div class="kartu__judul">Alur Pendaftaran</div>
+        <div class="kartu__berkas">04-alur-pendaftaran.html</div>
+      </a>
+      <a class="kartu" href="05-informasi.html">
+        <div class="kartu__no">05</div>
+        <div class="kartu__judul">Informasi Pendaftaran</div>
+        <div class="kartu__berkas">05-informasi.html</div>
+      </a>
+      <a class="kartu" href="06-bantuan.html">
+        <div class="kartu__no">06</div>
+        <div class="kartu__judul">Bantuan</div>
+        <div class="kartu__berkas">06-bantuan.html</div>
+      </a>
+      <a class="kartu" href="07-artikel.html">
+        <div class="kartu__no">07</div>
+        <div class="kartu__judul">Artikel & Kegiatan</div>
+        <div class="kartu__berkas">07-artikel.html</div>
+      </a>
+      <a class="kartu" href="08-pengumuman.html">
+        <div class="kartu__no">08</div>
+        <div class="kartu__judul">Pengumuman & BKK</div>
+        <div class="kartu__berkas">08-pengumuman.html</div>
+      </a>
+      <a class="kartu" href="09-bkk.html">
+        <div class="kartu__no">09</div>
+        <div class="kartu__judul">Bursa Kerja Khusus</div>
+        <div class="kartu__berkas">09-bkk.html</div>
+      </a>
+      <a class="kartu" href="10-guru.html">
+        <div class="kartu__no">10</div>
+        <div class="kartu__judul">Guru & Tenaga Kependidikan</div>
+        <div class="kartu__berkas">10-guru.html</div>
+      </a>
+      <a class="kartu" href="11-sejarah.html">
+        <div class="kartu__no">11</div>
+        <div class="kartu__judul">Sejarah Sekolah</div>
+        <div class="kartu__berkas">11-sejarah.html</div>
+      </a>
+      <a class="kartu" href="12-informasi.html">
+        <div class="kartu__no">12</div>
+        <div class="kartu__judul">Informasi</div>
+        <div class="kartu__berkas">12-informasi.html</div>
+      </a>
+      <a class="kartu" href="13-daftar.html">
+        <div class="kartu__no">13</div>
+        <div class="kartu__judul">Formulir Pendaftaran</div>
+        <div class="kartu__berkas">13-daftar.html</div>
+      </a>
+      <a class="kartu" href="14-login.html">
+        <div class="kartu__no">14</div>
+        <div class="kartu__judul">Masuk</div>
+        <div class="kartu__berkas">14-login.html</div>
+      </a>
+    </div>
+  </section>
+  <section class="bagian">
+    <h2>Peserta <span class="hitung">6 halaman</span></h2>
+    <div class="grid">
+      <a class="kartu" href="15-dashboard-peserta.html">
+        <div class="kartu__no">01</div>
+        <div class="kartu__judul">Dashboard Peserta</div>
+        <div class="kartu__berkas">15-dashboard-peserta.html</div>
+      </a>
+      <a class="kartu" href="16-hasil-seleksi.html">
+        <div class="kartu__no">02</div>
+        <div class="kartu__judul">Pengumuman Hasil</div>
+        <div class="kartu__berkas">16-hasil-seleksi.html</div>
+      </a>
+      <a class="kartu" href="17-asesmen-cbt.html">
+        <div class="kartu__no">03</div>
+        <div class="kartu__judul">Asesmen CBT</div>
+        <div class="kartu__berkas">17-asesmen-cbt.html</div>
+      </a>
+      <a class="kartu" href="18-asesmen-minat.html">
+        <div class="kartu__no">04</div>
+        <div class="kartu__judul">Minat Bakat</div>
+        <div class="kartu__berkas">18-asesmen-minat.html</div>
+      </a>
+      <a class="kartu" href="19-asesmen-umum.html">
+        <div class="kartu__no">05</div>
+        <div class="kartu__judul">Pengetahuan Umum</div>
+        <div class="kartu__berkas">19-asesmen-umum.html</div>
+      </a>
+      <a class="kartu" href="20-asesmen-hasil.html">
+        <div class="kartu__no">06</div>
+        <div class="kartu__judul">Hasil Asesmen</div>
+        <div class="kartu__berkas">20-asesmen-hasil.html</div>
+      </a>
+    </div>
+  </section>
+  <section class="bagian">
+    <h2>Admin Utama <span class="hitung">5 halaman</span></h2>
+    <div class="grid">
+      <a class="kartu" href="21-admin-dashboard.html">
+        <div class="kartu__no">01</div>
+        <div class="kartu__judul">Dashboard Admin</div>
+        <div class="kartu__berkas">21-admin-dashboard.html</div>
+      </a>
+      <a class="kartu" href="22-admin-artikel.html">
+        <div class="kartu__no">02</div>
+        <div class="kartu__judul">Kelola Artikel</div>
+        <div class="kartu__berkas">22-admin-artikel.html</div>
+      </a>
+      <a class="kartu" href="23-admin-artikel-baru.html">
+        <div class="kartu__no">03</div>
+        <div class="kartu__judul">Tambah Artikel</div>
+        <div class="kartu__berkas">23-admin-artikel-baru.html</div>
+      </a>
+      <a class="kartu" href="24-admin-pengumuman.html">
+        <div class="kartu__no">04</div>
+        <div class="kartu__judul">Kelola Pengumuman</div>
+        <div class="kartu__berkas">24-admin-pengumuman.html</div>
+      </a>
+      <a class="kartu" href="25-admin-bkk.html">
+        <div class="kartu__no">05</div>
+        <div class="kartu__judul">Kelola Lowongan BKK</div>
+        <div class="kartu__berkas">25-admin-bkk.html</div>
+      </a>
+    </div>
+  </section>
+  <section class="bagian">
+    <h2>Admin SPMB <span class="hitung">7 halaman</span></h2>
+    <div class="grid">
+      <a class="kartu" href="26-spmb-dashboard.html">
+        <div class="kartu__no">01</div>
+        <div class="kartu__judul">Dashboard SPMB</div>
+        <div class="kartu__berkas">26-spmb-dashboard.html</div>
+      </a>
+      <a class="kartu" href="27-spmb-pendaftar.html">
+        <div class="kartu__no">02</div>
+        <div class="kartu__judul">Data Pendaftar</div>
+        <div class="kartu__berkas">27-spmb-pendaftar.html</div>
+      </a>
+      <a class="kartu" href="28-spmb-verifikasi.html">
+        <div class="kartu__no">03</div>
+        <div class="kartu__judul">Verifikasi Berkas</div>
+        <div class="kartu__berkas">28-spmb-verifikasi.html</div>
+      </a>
+      <a class="kartu" href="29-spmb-hasil.html">
+        <div class="kartu__no">04</div>
+        <div class="kartu__judul">Pengumuman Hasil</div>
+        <div class="kartu__berkas">29-spmb-hasil.html</div>
+      </a>
+      <a class="kartu" href="30-spmb-laporan.html">
+        <div class="kartu__no">05</div>
+        <div class="kartu__judul">Laporan</div>
+        <div class="kartu__berkas">30-spmb-laporan.html</div>
+      </a>
+      <a class="kartu" href="31-spmb-bank-soal.html">
+        <div class="kartu__no">06</div>
+        <div class="kartu__judul">Bank Soal</div>
+        <div class="kartu__berkas">31-spmb-bank-soal.html</div>
+      </a>
+      <a class="kartu" href="32-spmb-gelombang.html">
+        <div class="kartu__no">07</div>
+        <div class="kartu__judul">Jadwal Gelombang</div>
+        <div class="kartu__berkas">32-spmb-gelombang.html</div>
+      </a>
+    </div>
+  </section>
+</main>
+<footer>Klik halaman mana pun untuk melihat prototype.</footer>
+</body>
+</html>

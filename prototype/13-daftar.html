@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <meta name="csrf-token" content="PROTOTYPE">
+    <meta name="description" content="SPMB SMK Muhammadiyah 01 Kota Bekasi — Tahun Ajaran 2027/2028.">
+    <title>Formulir Pendaftaran — SPMB SMK Muhammadiyah 01 Kota Bekasi</title>
+    <link rel="icon" type="image/png" href="assets/images/logo.png">
+    <link rel="apple-touch-icon" href="assets/images/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="assets/css/app.css">
+    </head>
+<body>
+
+    
+    <header class="site-header">
+        <div class="container site-header__inner">
+
+            <a href="#" class="brand" aria-label="Beranda SPMB">
+                <span class="brand__mark">
+                    <img src="assets/images/logo.png"
+                         alt="Logo SMK Muhammadiyah 01 Kota Bekasi"
+                         width="398" height="490">
+                </span>
+                <span class="brand__text">
+                    <span class="brand__name">SMK MUHAMMADIYAH 01</span>
+                    <span class="brand__sub">Kota Bekasi</span>
+                </span>
+            </a>
+
+            <nav class="nav-desktop" aria-label="Navigasi utama">
+                <a href="#"    class="nav-desktop__link ">Beranda</a>
+                <a href="03-program-keahlian.html" class="nav-desktop__link ">Program keahlian</a>
+                <a href="04-alur-pendaftaran.html"    class="nav-desktop__link ">Alur pendaftaran</a>
+                <a href="06-bantuan.html" class="nav-desktop__link ">Bantuan</a>
+            </nav>
+
+            <div class="header-actions">
+                                    <a href="14-login.html" class="btn btn--outline-white btn--sm">Masuk peserta</a>
+                            </div>
+
+        </div>
+    </header>
+
+    
+
+
+    <main class="main-content">
+<section class="section section--ink" style="padding-bottom:var(--s12);">
+    <div class="container">
+        <div class="section__label">Pendaftaran Online</div>
+        <h1 class="section__title" style="color:#fff;">Formulir Pendaftaran</h1>
+        <p class="section__desc" style="color:rgba(255,255,255,.6);">
+            Tahun ajaran 2027/2028 — SMK Muhammadiyah 01 Kota Bekasi.
+            Kolom bertanda <span class="text-green font-bold">*</span> wajib diisi.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container" style="max-width:960px;">
+
+                
+        <form method="POST" action="#/daftar" enctype="multipart/form-data">
+            <input type="hidden" name="_token" value="PROTOTYPE" autocomplete="off">
+            
+            <div class="card mb-4">
+                <div class="section__label">Bagian 1</div>
+                <h2 class="card__title" style="font-size:var(--fs-xl);">Data Diri</h2>
+
+                <div class="grid-2 mt-6">
+                    <div class="field">
+                        <label class="field__label" for="nama">Nama Lengkap <span class="req">*</span></label>
+                        <input class="input" type="text" id="nama" name="nama" value="" required placeholder="Sesuai akta kelahiran">
+                                            </div>
+
+                    <div class="field">
+                        <label class="field__label" for="nisn">NISN <span class="req">*</span></label>
+                        <input class="input" type="text" id="nisn" name="nisn" value="" required placeholder="10 digit" inputmode="numeric">
+                                            </div>
+
+                    <div class="field">
+                        <label class="field__label" for="email">Email Aktif <span class="req">*</span></label>
+                        <input class="input" type="email" id="email" name="email" value="" required placeholder="nama@email.com">
+                                            </div>
+
+                    <div class="field">
+                        <label class="field__label" for="telepon">Nomor WhatsApp <span class="req">*</span></label>
+                        <input class="input" type="tel" id="telepon" name="telepon" value="" required placeholder="0812 xxxx xxxx" inputmode="tel">
+                                            </div>
+
+                    <div class="field">
+                        <label class="field__label" for="jenis_kelamin">Jenis Kelamin <span class="req">*</span></label>
+                        <select class="select" id="jenis_kelamin" name="jenis_kelamin" required>
+                            <option value="">Pilih jenis kelamin</option>
+                            <option value="L" >Laki-laki</option>
+                            <option value="P" >Perempuan</option>
+                        </select>
+                                            </div>
+
+                    <div class="field">
+                        <label class="field__label" for="sekolah_asal">Sekolah Asal <span class="req">*</span></label>
+                        <input class="input" type="text" id="sekolah_asal" name="sekolah_asal" value="" required placeholder="Nama SMP/MTs asal">
+                                            </div>
+                </div>
+
+                <div class="field" style="margin-bottom:0;">
+                    <label class="field__label" for="alamat">Alamat Domisili <span class="req">*</span></label>
+                    <textarea class="textarea" id="alamat" name="alamat" required placeholder="Jalan, RT/RW, kelurahan, kecamatan, kota"></textarea>
+                                    </div>
+            </div>
+
+            
+            <div class="card mb-4">
+                <div class="section__label">Bagian 2</div>
+                <h2 class="card__title" style="font-size:var(--fs-xl);">Pilihan Jurusan &amp; Gelombang</h2>
+
+                <div class="grid-2 mt-6">
+                    <div class="field">
+                        <label class="field__label" for="jurusan">Kompetensi Keahlian <span class="req">*</span></label>
+                        <select class="select" id="jurusan" name="jurusan" required>
+                            <option value="">Pilih jurusan</option>
+                            <option value="tjkt" >Teknik Jaringan Komputer &amp; Telekomunikasi</option>
+                            <option value="manajemen" >Manajemen Perkantoran &amp; Layanan Bisnis</option>
+                        </select>
+                                            </div>
+
+                    <div class="field">
+                        <label class="field__label" for="jalur">Gelombang Pendaftaran <span class="req">*</span></label>
+                        
+                                                    
+                            <div class="alert alert--danger" style="margin-bottom:8px;">
+                                <strong>Pendaftaran sedang ditutup.</strong>
+                                Belum ada gelombang yang dibuka, atau seluruh gelombang
+                                untuk periode ini sudah berakhir.
+                            </div>
+                            <select class="select" id="jalur" name="jalur" disabled>
+                                <option value="">Tidak ada gelombang aktif</option>
+                            </select>
+                            <small style="color:#777;">
+                                Jadwal gelombang berikutnya dapat dilihat di halaman
+                                <a href="02-spmb.html">SPMB</a>.
+                            </small>
+                                                                    </div>
+                </div>
+            </div>
+
+            
+            <div class="card mb-6">
+                <div class="section__label">Bagian 3</div>
+                <h2 class="card__title" style="font-size:var(--fs-xl);">Unggah Berkas</h2>
+                <p class="card__desc mt-2">Format PDF/JPG/PNG, maksimal 2 MB per berkas.</p>
+
+                <div class="grid-2 mt-6">
+                                            <div class="field">
+                            <label class="field__label" for="berkas_raport">Raport Semester 1–5</label>
+                            <input class="input berkas-input" type="file" id="berkas_raport" name="berkas_raport"
+                                   accept=".pdf,.jpg,.jpeg,.png" data-berkas>
+                            <div class="berkas-info" data-berkas-info hidden></div>
+                                                            <div class="field__hint">Gabungkan menjadi satu PDF</div>
+                                                                                </div>
+                                            <div class="field">
+                            <label class="field__label" for="berkas_kk">Kartu Keluarga (KK)</label>
+                            <input class="input berkas-input" type="file" id="berkas_kk" name="berkas_kk"
+                                   accept=".pdf,.jpg,.jpeg,.png" data-berkas>
+                            <div class="berkas-info" data-berkas-info hidden></div>
+                                                                                </div>
+                                            <div class="field">
+                            <label class="field__label" for="berkas_akta">Akta Kelahiran</label>
+                            <input class="input berkas-input" type="file" id="berkas_akta" name="berkas_akta"
+                                   accept=".pdf,.jpg,.jpeg,.png" data-berkas>
+                            <div class="berkas-info" data-berkas-info hidden></div>
+                                                                                </div>
+                                            <div class="field">
+                            <label class="field__label" for="berkas_foto">Pas Foto 3×4</label>
+                            <input class="input berkas-input" type="file" id="berkas_foto" name="berkas_foto"
+                                   accept=".pdf,.jpg,.jpeg,.png" data-berkas>
+                            <div class="berkas-info" data-berkas-info hidden></div>
+                                                            <div class="field__hint">Latar merah</div>
+                                                                                </div>
+                                    </div>
+            </div>
+
+            
+            <div class="card mt-4">
+                <div class="section__label">Bagian 4</div>
+                <h2 class="card__title" style="font-size:var(--fs-xl);">Akun Peserta</h2>
+                <p class="card__desc mt-2">
+                    Buat kata sandi untuk masuk ke dashboard peserta dan memantau
+                    status pendaftaran serta hasil asesmen.
+                </p>
+
+                <div class="grid-2 mt-6">
+                    <div class="field">
+                        <label class="field__label" for="password">
+                            Kata sandi <span class="req">*</span>
+                        </label>
+                        <input class="input" type="password" id="password" name="password"
+                               required minlength="8" autocomplete="new-password"
+                               placeholder="Minimal 8 karakter">
+                        <div class="field__hint">Gunakan kombinasi huruf dan angka.</div>
+                                            </div>
+
+                    <div class="field">
+                        <label class="field__label" for="password_confirmation">
+                            Ulangi kata sandi <span class="req">*</span>
+                        </label>
+                        <input class="input" type="password" id="password_confirmation"
+                               name="password_confirmation" required minlength="8"
+                               autocomplete="new-password" placeholder="Ketik ulang kata sandi">
+                                            </div>
+                </div>
+            </div>
+
+            <div class="row-wrap" style="justify-content:flex-end;">
+                <a href="#" class="btn btn--outline">Batal</a>
+                <button type="submit" class="btn btn--primary">Kirim Pendaftaran</button>
+            </div>
+
+        </form>
+    </div>
+</section>
+
+
+</main>
+
+    
+    <nav class="bottom-nav" aria-label="Navigasi bawah">
+        <a href="#" class="bnav__item ">
+            <svg class="bnav__icon" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 9.6 12 3l9 6.6V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.6Z"/><path d="M9 21v-8h6v8"/>
+            </svg>
+            <span>Beranda</span>
+        </a>
+        <a href="03-program-keahlian.html" class="bnav__item ">
+            <svg class="bnav__icon" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 7l10-4 10 4-10 4L2 7Z"/><path d="M6 9.5V15c0 1.7 2.7 3 6 3s6-1.3 6-3V9.5"/>
+            </svg>
+            <span>Jurusan</span>
+        </a>
+        <a href="04-alur-pendaftaran.html" class="bnav__item ">
+            <svg class="bnav__icon" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 6h6M4 12h10M4 18h14"/><circle cx="18" cy="6" r="2"/><circle cx="20" cy="12" r="2"/>
+            </svg>
+            <span>Alur</span>
+        </a>
+        <a href="06-bantuan.html" class="bnav__item ">
+            <svg class="bnav__icon" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.2"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.1-2.4 3.6"/><path d="M12 17.6v.5"/>
+            </svg>
+            <span>Bantuan</span>
+        </a>
+        <a href="14-login.html" class="bnav__item ">
+            <svg class="bnav__icon" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"/>
+            </svg>
+            <span>Masuk</span>
+        </a>
+    </nav>
+
+    
+    <footer class="site-footer">
+        <div class="container">
+            <div class="site-footer__top">
+                <div class="site-footer__brand">
+                    <span class="site-footer__logo">
+                        <img src="assets/images/logo.png" alt="" width="398" height="490">
+                    </span>
+                    <div>
+                        <div class="site-footer__name">SMK MUHAMMADIYAH 01 KOTA BEKASI</div>
+                        <div class="site-footer__tagline">Terampil, berkarakter, siap bekerja.</div>
+                    </div>
+                </div>
+                <nav class="site-footer__nav" aria-label="Navigasi footer">
+                    <a href="#">Privasi data</a>
+                    <a href="04-alur-pendaftaran.html">Panduan peserta</a>
+                    <a href="06-bantuan.html">Bantuan</a>
+                </nav>
+            </div>
+            <div class="site-footer__bottom">
+                <span>&copy; SMK MUHAMMADIYAH 01 KOTA BEKASI.</span>
+                <a href="14-login.html" class="site-footer__demo">Demo panel panitia &rarr;</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+(function () {
+    // Umpan balik saat berkas dipilih: nama + ukuran, dan peringatan bila terlalu besar.
+    var MAKS = 2048;   // KB (2 MB)
+
+    document.querySelectorAll('[data-berkas]').forEach(function (inp) {
+        inp.addEventListener('change', function () {
+            var box = inp.parentElement.querySelector('[data-berkas-info]');
+            if (!box) return;
+
+            var f = inp.files && inp.files[0];
+            if (!f) {
+                box.hidden = true;
+                inp.classList.remove('is-ok', 'is-bad');
+                return;
+            }
+
+            var kb   = Math.round(f.size / 1024);
+            var ukur = kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB';
+            var besar = kb > MAKS;
+            var tipe  = (f.name.split('.').pop() || '').toUpperCase();
+
+            box.hidden = false;
+            box.className = 'berkas-info ' + (besar ? 'is-bad' : 'is-ok');
+            box.innerHTML = '<span class="berkas-info__name">' + f.name + '</span>'
+                          + '<span class="berkas-info__meta">' + tipe + ' &middot; ' + ukur
+                          + (besar ? ' — melebihi batas 2 MB' : ' — siap diunggah') + '</span>';
+
+            inp.classList.toggle('is-ok', !besar);
+            inp.classList.toggle('is-bad', besar);
+        });
+    });
+})();
+</script>
+</body>
+</html>
