@@ -352,14 +352,21 @@ siapkan_database() {
     # Soal dari dokumen "SOAL TES SISWA BARU 2025" (numerasi + pengetahuan umum).
     # Dijalankan bila belum ada, memakai updateOrCreate pada (assessment_id, no)
     # sehingga aman diulang dan tidak menimpa soal yang sudah diubah panitia.
-    ada_2025=$(timeout 30 php artisan tinker --execute='echo \App\Models\Question::where("no",">=",41)->count();' 2>/dev/null | tr -dc '0-9')
+    #
+    # PENTING: hitung hanya pada asesmen cbt & umum. Menghitung seluruh tabel
+    # membuat pengecekan selalu terpenuhi, karena asesmen Minat Bakat punya
+    # 42 soal dengan nomor sampai 42.
+    ada_2025=$(timeout 30 php artisan tinker --execute='
+        $ids = \App\Models\Assessment::whereIn("kode", ["cbt","umum"])->pluck("id");
+        echo \App\Models\Question::whereIn("assessment_id", $ids)->where("no", ">=", 41)->count();
+    ' 2>/dev/null | tr -dc '0-9')
     ada_2025=${ada_2025:-0}
 
     if [ "$ada_2025" = "0" ]; then
         log "Soal Tes 2025 belum ada — memuat"
         timeout 120 php artisan db:seed --class=SoalTes2025Seeder --force 2>&1 | sed 's/^/    /' || true
     else
-        log "Soal Tes 2025 sudah ada — tidak diubah"
+        log "Soal Tes 2025 sudah ada ($ada_2025 butir) — tidak diubah"
     fi
 
     # Gelombang: isi awal bila periode berjalan belum punya gelombang.
