@@ -130,10 +130,25 @@ class Attempt extends Model
 
         $hasil = [];
         foreach ($opsi as $i => $o) {
+            // Opsi disimpan sebagai daftar teks sederhana:
+            //   ['Rp6.000', 'Rp8.000', ...]      (soal pilihan ganda)
+            //   [['kode'=>'A','teks'=>'...'], ..] (bentuk lama, tetap didukung)
+            //
+            // Sebelumnya fungsi ini selalu memperlakukan opsi sebagai array
+            // [kode, teks], sehingga string seperti "Rp8.000" diambil
+            // huruf pertama saja -> opsi tampil sebagai "R".
+            if (is_array($o)) {
+                $teks = $o['teks'] ?? $o[1] ?? '';
+                $asli = $o['asli'] ?? $o[0] ?? $teks;
+            } else {
+                $teks = (string) $o;
+                $asli = (string) $o;
+            }
+
             $hasil[] = [
-                'kode' => chr(65 + $i),                       // label baru A/B/C/D
-                'teks' => $o[1] ?? '',
-                'asli' => $o[0] ?? chr(65 + $i),              // kunci asli
+                'kode' => chr(65 + $i),   // label tampil: A/B/C/D
+                'teks' => $teks,
+                'asli' => $asli,          // dipakai saat menyimpan jawaban
             ];
         }
 

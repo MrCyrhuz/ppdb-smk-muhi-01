@@ -349,6 +349,19 @@ siapkan_database() {
         timeout 120 php artisan db:seed --class=AssessmentSeeder --force 2>&1 | sed 's/^/    /' || true
     fi
 
+    # Soal dari dokumen "SOAL TES SISWA BARU 2025" (numerasi + pengetahuan umum).
+    # Dijalankan bila belum ada, memakai updateOrCreate pada (assessment_id, no)
+    # sehingga aman diulang dan tidak menimpa soal yang sudah diubah panitia.
+    ada_2025=$(timeout 30 php artisan tinker --execute='echo \App\Models\Question::where("no",">=",41)->count();' 2>/dev/null | tr -dc '0-9')
+    ada_2025=${ada_2025:-0}
+
+    if [ "$ada_2025" = "0" ]; then
+        log "Soal Tes 2025 belum ada — memuat"
+        timeout 120 php artisan db:seed --class=SoalTes2025Seeder --force 2>&1 | sed 's/^/    /' || true
+    else
+        log "Soal Tes 2025 sudah ada — tidak diubah"
+    fi
+
     # Gelombang: isi awal bila periode berjalan belum punya gelombang.
     # Idempoten (firstOrCreate) sehingga tanggal yang sudah diubah panitia
     # lewat panel TIDAK akan tertimpa saat deploy berikutnya.
